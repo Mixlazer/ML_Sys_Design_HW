@@ -13,7 +13,7 @@ readme = "README.md"
 dev = ["pre-commit==4.7.0", "ruff==0.17.3"]
 eda = ["pandas==2.2.3", "numpy==2.3.5", "matplotlib==3.10.8", "tiktoken==0.12.0"]
 
-hw3 = ["pyarrow==26.0.1", "wasmtime==51.0.0", "ctranslate2==4.9.2", "sentencepiece==0.2.3"]
+hw3 = ["pyarrow==26.0.1", "wasmtime==51.0.0", "ctranslate2==4.9.2", "sentencepiece==0.2.3", "scikit-learn==1.9.1"]
 
 [tool.setuptools]
 # Исследовательские скрипты запускаются из корня; inference-пакета пока нет.

@@ -1,0 +1,339 @@
+{
+  "manifest": {
+    "models": {
+      "mimo-v2.6-flash": {
+        "revision": "xiaomi/mimo-v2.6-flash",
+        "type": "chat",
+        "limits": {
+          "context": 1048576,
+          "output": 131072
+        },
+        "cost": {
+          "input": {
+            "price": 0.14,
+            "cache": {
+              "read": 0.0028
+            }
+          },
+          "output": {
+            "price": 0.28
+          }
+        },
+        "monthly_usage": {
+          "go": 60,
+          "go-plus": 120,
+          "go-teams": 65
+        }
+      },
+      "deepseek-v4.1-flash": {
+        "revision": "deepseek/deepseek-v4.1-flash-1017",
+        "type": "chat",
+        "limits": {
+          "context": 1000000,
+          "output": 384000
+        },
+        "cost": {
+          "input": {
+            "price": 0.15,
+            "cache": {
+              "read": 0.003
+            }
+          },
+          "output": {
+            "price": 0.6
+          }
+        },
+        "monthly_usage": {
+          "go": 100,
+          "go-plus": 200,
+          "go-teams": 105
+        }
+      },
+      "minimax-m4": {
+        "revision": "minimax/MiniMax-M4",
+        "type": "chat",
+        "limits": {
+          "context": 1000000,
+          "output": 262144
+        },
+        "cost": {
+          "input": {
+            "price": 0.8,
+            "cache": {
+              "read": 0.05
+            }
+          },
+          "output": {
+            "price": 3.1
+          }
+        },
+        "monthly_usage": {
+          "go": 15,
+          "go-plus": 60,
+          "go-teams": 20
+        }
+      },
+      "glm-5.3": {
+        "revision": "zhipuai/glm-5.3",
+        "type": "chat",
+        "limits": {
+          "context": 1000000,
+          "output": 131072
+        },
+        "cost": {
+          "input": {
+            "price": 1.4,
+            "cache": {
+              "read": 0.26
+            }
+          },
+          "output": {
+            "price": 4.4
+          }
+        },
+        "monthly_usage": {
+          "go": 200,
+          "go-plus": 400,
+          "go-teams": 205
+        }
+      }
+    },
+    "max_output": 384,
+    "parts": {
+      "profile": 100,
+      "validation": 24,
+      "test": 24
+    }
+  },
+  "policy": {
+    "B0": {
+      "en": "mimo-v2.6-flash",
+      "ru": "mimo-v2.6-flash"
+    },
+    "B1": {
+      "en": "mimo-v2.6-flash",
+      "ru": "mimo-v2.6-flash"
+    },
+    "MVP": {
+      "en": "mimo-v2.6-flash",
+      "ru": "mimo-v2.6-flash"
+    },
+    "selected_margin": null,
+    "profiles": {
+      "en": {
+        "mimo-v2.6-flash": {
+          "groups": 100,
+          "discordant": 0,
+          "upper": null
+        },
+        "deepseek-v4.1-flash": {
+          "groups": 100,
+          "discordant": 24,
+          "upper": 0.25
+        },
+        "minimax-m4": {
+          "groups": 100,
+          "discordant": 21,
+          "upper": 0.24
+        },
+        "glm-5.3": {
+          "groups": 100,
+          "discordant": 49,
+          "upper": 0.57
+        }
+      },
+      "ru": {
+        "mimo-v2.6-flash": {
+          "groups": 100,
+          "discordant": 0,
+          "upper": null
+        },
+        "deepseek-v4.1-flash": {
+          "groups": 100,
+          "discordant": 29,
+          "upper": 0.33
+        },
+        "minimax-m4": {
+          "groups": 100,
+          "discordant": 26,
+          "upper": 0.3
+        },
+        "glm-5.3": {
+          "groups": 100,
+          "discordant": 40,
+          "upper": 0.44
+        }
+      }
+    },
+    "variants": [
+      {
+        "margin": 0.0,
+        "routes": {
+          "en": "mimo-v2.6-flash",
+          "ru": "mimo-v2.6-flash"
+        },
+        "mean_loss": 0.0,
+        "worst_loss": 0.0,
+        "expected_cost": 4.4116800000000004e-05
+      },
+      {
+        "margin": 0.02,
+        "routes": {
+          "en": "mimo-v2.6-flash",
+          "ru": "mimo-v2.6-flash"
+        },
+        "mean_loss": 0.0,
+        "worst_loss": 0.0,
+        "expected_cost": 4.4116800000000004e-05
+      },
+      {
+        "margin": 0.05,
+        "routes": {
+          "en": "mimo-v2.6-flash",
+          "ru": "mimo-v2.6-flash"
+        },
+        "mean_loss": 0.0,
+        "worst_loss": 0.0,
+        "expected_cost": 4.4116800000000004e-05
+      }
+    ]
+  },
+  "attempts": 1184,
+  "validation": {
+    "deepseek-v4.1-flash": {
+      "quality": 0.35416666666666663,
+      "correct": 17,
+      "n": 48,
+      "cost": 0.00019508437499999998,
+      "billed": 48,
+      "p95_s": 5.936963485002343,
+      "technical": 0,
+      "by_language": {
+        "en": 0.375,
+        "ru": 0.3333333333333333
+      }
+    },
+    "glm-5.3": {
+      "quality": 0.25,
+      "correct": 12,
+      "n": 48,
+      "cost": 0.0016172999999999997,
+      "billed": 48,
+      "p95_s": 6.8092782550113045,
+      "technical": 0,
+      "by_language": {
+        "en": 0.25,
+        "ru": 0.25
+      }
+    },
+    "mimo-v2.6-flash": {
+      "quality": 0.6041666666666667,
+      "correct": 29,
+      "n": 48,
+      "cost": 5.2287083333333326e-05,
+      "billed": 48,
+      "p95_s": 17.798197679985606,
+      "technical": 0,
+      "by_language": {
+        "en": 0.5833333333333334,
+        "ru": 0.625
+      }
+    },
+    "minimax-m4": {
+      "quality": 0.5,
+      "correct": 24,
+      "n": 48,
+      "cost": 0.0009045625,
+      "billed": 48,
+      "p95_s": 7.014149259988335,
+      "technical": 0,
+      "by_language": {
+        "en": 0.5416666666666666,
+        "ru": 0.4583333333333333
+      }
+    }
+  },
+  "test_candidates": {
+    "deepseek-v4.1-flash": {
+      "quality": 0.3958333333333333,
+      "correct": 19,
+      "n": 48,
+      "cost": 0.00018529062499999998,
+      "billed": 48,
+      "p95_s": 5.283152910003264,
+      "technical": 0,
+      "by_language": {
+        "en": 0.4583333333333333,
+        "ru": 0.3333333333333333
+      }
+    },
+    "glm-5.3": {
+      "quality": 0.33333333333333337,
+      "correct": 16,
+      "n": 48,
+      "cost": 0.0015238374999999998,
+      "billed": 48,
+      "p95_s": 8.00082679499319,
+      "technical": 0,
+      "by_language": {
+        "en": 0.2916666666666667,
+        "ru": 0.375
+      }
+    },
+    "mimo-v2.6-flash": {
+      "quality": 0.625,
+      "correct": 30,
+      "n": 48,
+      "cost": 5.41975e-05,
+      "billed": 48,
+      "p95_s": 17.167041719988628,
+      "technical": 0,
+      "by_language": {
+        "en": 0.6666666666666666,
+        "ru": 0.5833333333333334
+      }
+    },
+    "minimax-m4": {
+      "quality": 0.35416666666666663,
+      "correct": 17,
+      "n": 48,
+      "cost": 0.0009187833333333333,
+      "billed": 48,
+      "p95_s": 7.393357299994386,
+      "technical": 0,
+      "by_language": {
+        "en": 0.375,
+        "ru": 0.3333333333333333
+      }
+    }
+  },
+  "strategies": {
+    "B0": {
+      "quality": 0.625,
+      "correct": 30,
+      "requests": 48,
+      "mean_cost": 5.41975e-05,
+      "unknown_cost": 0,
+      "p95_s": 17.167041719988628,
+      "loss_upper95": 0.0
+    },
+    "B1": {
+      "quality": 0.625,
+      "correct": 30,
+      "requests": 48,
+      "mean_cost": 5.41975e-05,
+      "unknown_cost": 0,
+      "p95_s": 17.167041719988628,
+      "loss_upper95": 0.0
+    },
+    "MVP": {
+      "quality": 0.625,
+      "correct": 30,
+      "requests": 48,
+      "mean_cost": 5.41975e-05,
+      "unknown_cost": 0,
+      "p95_s": 17.167041719988628,
+      "loss_upper95": 0.0
+    }
+  }
+}
