@@ -6,6 +6,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from matplotlib.ticker import FixedLocator, FuncFormatter, PercentFormatter
 
 from scripts.hw3_cloud_python import REPORT
@@ -127,6 +128,62 @@ def pool_figure(python, literary):
     plt.close(fig)
 
 
+def output_limit_figure(directory):
+    sources = (
+        ("Python", "cloud_python", "validation", "валидация"),
+        ("Тексты", "literary", "profile", "профиль"),
+    )
+    observations = []
+    for label, file, diagnostic, diagnostic_label in sources:
+        name = f"{file}_attempts.csv"
+        full = (directory / name).is_file()
+        split = "test" if full else diagnostic
+        current = name if full else f"{file}_partial.csv"
+        old = pd.read_csv(REPORT / name).query("split == @split")
+        new = pd.read_csv(directory / current).query("split == @split")
+        ids = ["endpoint", "task_id", "group_id"]
+        paired = old.merge(new, on=ids, suffixes=("_384", "_4096"), validate="one_to_one")
+        if len(paired) != len(new) or (full and len(paired) != len(old)):
+            raise ValueError(f"Сравниваемая выборка изменилась: {label}, {split}")
+        paired_sizes = paired.groupby("group_id").size()
+        complete = paired_sizes.eq(old.groupby("group_id").size().reindex(paired_sizes.index))
+        paired = paired.loc[paired.group_id.isin(complete.index[complete])]
+        if paired.empty:
+            raise ValueError(f"Нет полностью сопоставленных семейств: {label}, {split}")
+        for endpoint, part in paired.groupby("endpoint", sort=False):
+            partition = "тест" if full else diagnostic_label
+            observations.append(
+                (
+                    f"{label} · {NAMES[endpoint]} ({partition}, {len(part)})",
+                    [part[f"grade_{limit}"].eq("correct").mean() for limit in (384, 4096)],
+                    [part[f"stop_{limit}"].eq("length").mean() for limit in (384, 4096)],
+                )
+            )
+
+    positions = np.arange(len(observations))
+    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.0), sharey=True, layout="constrained")
+    fig.suptitle("Сравнение одинаковых заданий при двух лимитах", fontweight="bold")
+    for metric, ax in enumerate(axes, 1):
+        previous, current = np.array([observation[metric] for observation in observations]).T
+        ax.hlines(positions, previous, current, color="#a2afbf", linewidth=1.5)
+        ax.scatter(
+            previous, positions, color=COLORS[1], s=40, marker="s", label="384 токена", zorder=3
+        )
+        ax.scatter(current, positions, color=COLORS[2], s=42, label="4 096 токенов", zorder=4)
+        ax.set_xlim(-0.02, 1.02)
+        ax.set_xticks(np.arange(6) / 5)
+        ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+        ax.grid(axis="x", alpha=0.2)
+        ax.set_axisbelow(True)
+    axes[0].set_title("Приемлемые ответы")
+    axes[1].set_title("Остановки по лимиту")
+    axes[0].set_yticks(positions, [observation[0] for observation in observations], fontsize=9)
+    axes[0].invert_yaxis()
+    axes[1].legend(loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=2, frameon=False)
+    fig.savefig(directory / "output_limits.png", dpi=165, facecolor="white")
+    plt.close(fig)
+
+
 def main():
     plt.rcParams.update(
         {
@@ -140,6 +197,12 @@ def main():
     )
     classifier_figure(read_json(REPORT / "cascade.json"), read_json(REPORT / "frida.json"))
     pool_figure(read_json(REPORT / "cloud_python.json"), read_json(REPORT / "literary.json"))
+    directory = REPORT / "limit-4096"
+    if all(
+        any((directory / f"{name}_{kind}.csv").is_file() for kind in ("attempts", "partial"))
+        for name in ("cloud_python", "literary")
+    ):
+        output_limit_figure(directory)
 
 
 if __name__ == "__main__":

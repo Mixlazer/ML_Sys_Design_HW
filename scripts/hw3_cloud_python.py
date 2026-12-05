@@ -15,10 +15,16 @@ from scripts.hw3_grade import PythonGrader, grade
 from scripts.hw3_policy import MIN_DISCORDANT, MIN_GROUPS, clustered, profile_upper
 from scripts.hw3_run import SESSION, read_json, write_json
 
-CACHE = SESSION / "cloud_python"
 REPORT = ROOT / "reports/hw3/revision"
 SIZES = {"profile": 100, "validation": 24, "test": 24}
-MAX_OUTPUT = 384
+OUTPUT_LIMITS = (384, 4096)
+
+
+def study_paths(pool: str, max_output: int):
+    if max_output == 384:
+        return SESSION / pool, REPORT
+    label = f"limit-{max_output}"
+    return SESSION / label / pool, REPORT / label
 
 
 def sample():
@@ -34,23 +40,23 @@ def sample():
     return result
 
 
-def collect(rows, part: str, opencode: str | None):
+def collect(rows, part: str, opencode: str | None, cache, max_output: int):
     token = go_token(opencode)
     print("Квота до прогона", quota(token), flush=True)
     live = catalog()
     manifest = {
         "models": {model: live[model] for model in PYTHON_POOL},
-        "max_output": MAX_OUTPUT,
+        "max_output": max_output,
         "parts": SIZES,
     }
-    location = CACHE / "manifest.json"
+    location = cache / "manifest.json"
     if location.exists() and read_json(location) != manifest:
         raise ValueError("Конфигурация Go изменилась. Для нового прогона нужен отдельный кеш")
     write_json(location, manifest)
     judge = PythonGrader(WASM)
     entries = [(model, row) for row in rows if row["split"] == part for model in PYTHON_POOL]
     random.Random(SEED).shuffle(entries)
-    with sqlite3.connect(CACHE / "attempts.db") as db:
+    with sqlite3.connect(cache / "attempts.db") as db:
         db.execute(
             "CREATE TABLE IF NOT EXISTS attempts (model TEXT, task TEXT, signature TEXT, result TEXT, "
             "PRIMARY KEY (model, task))"
@@ -75,7 +81,7 @@ def collect(rows, part: str, opencode: str | None):
         def evaluate(entry):
             model, row, _ = entry
             return chat_answer(
-                token, model, row["input"], MAX_OUTPUT, "Return only the requested Python code."
+                token, model, row["input"], max_output, "Return only the requested Python code."
             )
 
         with ThreadPoolExecutor(max_workers=4) as workers:
@@ -102,9 +108,9 @@ def collect(rows, part: str, opencode: str | None):
                 print(f"{part}: {min(start + 20, len(pending))}/{len(pending)}", flush=True)
 
 
-def matrix(rows, parts: set[str]):
+def matrix(rows, parts: set[str], cache):
     targets = {row["task_id"]: row for row in rows if row["split"] in parts}
-    with sqlite3.connect((CACHE / "attempts.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with sqlite3.connect((cache / "attempts.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
         db.execute("CREATE TEMP TABLE selected (task TEXT PRIMARY KEY)")
         db.executemany("INSERT INTO selected VALUES (?)", ((task,) for task in targets))
         records = []
@@ -262,10 +268,10 @@ def scores(attempts, frozen, domain):
     return scores
 
 
-def results(attempts, frozen):
+def results(attempts, frozen, cache):
     test = attempts.loc[attempts.split.eq("test")]
     return {
-        "manifest": read_json(CACHE / "manifest.json"),
+        "manifest": read_json(cache / "manifest.json"),
         "policy": frozen,
         "attempts": len(attempts),
         "validation": per_model(attempts.loc[attempts.split.eq("validation")]),
@@ -278,25 +284,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", choices=("profile", "validation", "fit", "test", "report"))
     parser.add_argument("--opencode")
+    parser.add_argument("--max-output", choices=OUTPUT_LIMITS, default=4096, type=int)
     args = parser.parse_args()
     rows = sample()
-    policy = CACHE / "policy.json"
+    cache, report = study_paths("cloud_python", args.max_output)
+    policy = cache / "policy.json"
     if args.step == "fit":
-        write_json(policy, learn(matrix(rows, {"profile", "validation"})))
+        write_json(policy, learn(matrix(rows, {"profile", "validation"}, cache)))
         print("Политика Python зафиксирована.", flush=True)
     elif args.step == "report":
-        attempts = matrix(rows, set(SIZES))
+        attempts = matrix(rows, set(SIZES), cache)
         frozen = read_json(policy)
         if learn(attempts.loc[attempts.split.ne("test")]) != frozen:
             raise ValueError("Матрица разработки изменилась после фиксации политики")
-        write_json(REPORT / "cloud_python.json", results(attempts, frozen))
+        write_json(report / "cloud_python.json", results(attempts, frozen, cache))
         attempts.drop(columns="tokens").to_csv(
-            REPORT / "cloud_python_attempts.csv", index=False, lineterminator="\n"
+            report / "cloud_python_attempts.csv", index=False, lineterminator="\n"
         )
     else:
         if args.step == "test" and not policy.exists():
             parser.error("Выполните fit до отложенной оценки")
-        collect(rows, args.step, args.opencode)
+        collect(rows, args.step, args.opencode, cache, args.max_output)
 
 
 if __name__ == "__main__":

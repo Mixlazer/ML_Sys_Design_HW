@@ -8,12 +8,10 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 
 from scripts.hw3_cascade import literary_tasks
-from scripts.hw3_cloud_python import REPORT, learn, per_model, scores
+from scripts.hw3_cloud_python import OUTPUT_LIMITS, learn, per_model, scores, study_paths
 from scripts.hw3_go import JEV, LITERARY_POOL, catalog, chat_answer, go_request, go_token, quota
-from scripts.hw3_run import SESSION, read_json, write_json
+from scripts.hw3_run import read_json, write_json
 
-CACHE = SESSION / "cloud_literary"
-MAX_OUTPUT = 384
 RUBRIC = {
     "literary_quality": {
         "type": "noul",
@@ -58,30 +56,31 @@ def grade_text(token, task, text):
     return ("correct" if score >= RUBRIC_THRESHOLD else "wrong"), score
 
 
-def run(opencode):
+def run(opencode, max_output: int):
+    cache, report = study_paths("cloud_literary", max_output)
     token = go_token(opencode)
     registry = catalog()
     manifest = {
         "models": {model: registry[model] for model in LITERARY_POOL},
-        "max_output": MAX_OUTPUT,
+        "max_output": max_output,
         "reasoning_effort": "low",
         "judge": registry[JEV]["revision"],
         "rubric": RUBRIC,
         "threshold": RUBRIC_THRESHOLD,
     }
-    cache_manifest = CACHE / "manifest.json"
+    cache_manifest = cache / "manifest.json"
     if cache_manifest.exists() and read_json(cache_manifest) != manifest:
         raise ValueError("Конфигурация литературного эксперимента изменилась")
     write_json(cache_manifest, manifest)
     tasks = literary_tasks()
     if len({task["id"] for task in tasks}) != len(tasks):
         raise ValueError("Идентификаторы литературных заданий должны быть уникальны")
-    store = CACHE / "attempts.json"
+    store = cache / "attempts.json"
     cached = read_json(store) if store.exists() else {}
 
     def evaluate(item):
         model, task = item
-        call = chat_answer(token, model, task["prompt"], MAX_OUTPUT, SYSTEM, effort="low")
+        call = chat_answer(token, model, task["prompt"], max_output, SYSTEM, effort="low")
         answer = call.pop("answer", "")
         result, score = (
             grade_text(token, task, answer) if call["status"] == "ok" else (call["status"], None)
@@ -123,7 +122,7 @@ def run(opencode):
     collect("validation")
     frame = pd.DataFrame(cached.values())
     frozen = learn(frame.loc[frame.split.ne("test")], LITERARY_POOL)
-    policy = CACHE / "policy.json"
+    policy = cache / "policy.json"
     if policy.exists() and frozen != read_json(policy):
         raise ValueError("Матрица разработки изменилась после фиксации политики")
     write_json(policy, frozen)
@@ -132,7 +131,7 @@ def run(opencode):
     if len(attempts) != len(tasks) * len(LITERARY_POOL):
         raise ValueError("Матрица литературного эксперимента неполна")
     write_json(
-        REPORT / "literary.json",
+        report / "literary.json",
         {
             "manifest": manifest,
             "attempts": len(attempts),
@@ -143,11 +142,13 @@ def run(opencode):
         },
     )
     attempts.drop(columns=["answer", "prompt", "tokens"]).to_csv(
-        REPORT / "literary_attempts.csv", index=False, lineterminator="\n"
+        report / "literary_attempts.csv", index=False, lineterminator="\n"
     )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--opencode")
-    run(parser.parse_args().opencode)
+    parser.add_argument("--max-output", choices=OUTPUT_LIMITS, default=4096, type=int)
+    args = parser.parse_args()
+    run(args.opencode, args.max_output)

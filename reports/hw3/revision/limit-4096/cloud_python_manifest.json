@@ -1,0 +1,106 @@
+{
+  "models": {
+    "mimo-v2.6-flash": {
+      "revision": "xiaomi/mimo-v2.6-flash",
+      "type": "chat",
+      "limits": {
+        "context": 1048576,
+        "output": 131072
+      },
+      "cost": {
+        "input": {
+          "price": 0.14,
+          "cache": {
+            "read": 0.0028
+          }
+        },
+        "output": {
+          "price": 0.28
+        }
+      },
+      "monthly_usage": {
+        "go": 60,
+        "go-plus": 120,
+        "go-teams": 65
+      }
+    },
+    "deepseek-v4.1-flash": {
+      "revision": "deepseek/deepseek-v4.1-flash-1017",
+      "type": "chat",
+      "limits": {
+        "context": 1000000,
+        "output": 384000
+      },
+      "cost": {
+        "input": {
+          "price": 0.15,
+          "cache": {
+            "read": 0.003
+          }
+        },
+        "output": {
+          "price": 0.6
+        }
+      },
+      "monthly_usage": {
+        "go": 100,
+        "go-plus": 200,
+        "go-teams": 105
+      }
+    },
+    "minimax-m4": {
+      "revision": "minimax/MiniMax-M4",
+      "type": "chat",
+      "limits": {
+        "context": 1000000,
+        "output": 262144
+      },
+      "cost": {
+        "input": {
+          "price": 0.8,
+          "cache": {
+            "read": 0.05
+          }
+        },
+        "output": {
+          "price": 3.1
+        }
+      },
+      "monthly_usage": {
+        "go": 15,
+        "go-plus": 60,
+        "go-teams": 20
+      }
+    },
+    "glm-5.3": {
+      "revision": "zhipuai/glm-5.3",
+      "type": "chat",
+      "limits": {
+        "context": 1000000,
+        "output": 131072
+      },
+      "cost": {
+        "input": {
+          "price": 1.4,
+          "cache": {
+            "read": 0.26
+          }
+        },
+        "output": {
+          "price": 4.4
+        }
+      },
+      "monthly_usage": {
+        "go": 200,
+        "go-plus": 400,
+        "go-teams": 205
+      }
+    }
+  },
+  "max_output": 4096,
+  "parts": {
+    "profile": 100,
+    "validation": 24,
+    "test": 24
+  }
+}

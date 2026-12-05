@@ -38,6 +38,18 @@ class RevisionTests(unittest.TestCase):
         self.assertFalse(format_ok("Белый снегопад.\nДремала река.", task))
         self.assertFalse(format_ok("English text with a little белый снег.\nEnglish again.", task))
 
+    def test_output_limits_have_separate_caches_and_reports(self):
+        from scripts.hw3_cloud_python import REPORT, study_paths
+
+        old_cache, old_report = study_paths("cloud_python", 384)
+        new_cache, new_report = study_paths("cloud_python", 4096)
+        literary_cache, literary_report = study_paths("cloud_literary", 4096)
+        self.assertNotEqual(old_cache, new_cache)
+        self.assertNotEqual(new_cache, literary_cache)
+        self.assertEqual(old_report, REPORT)
+        self.assertEqual(new_report, REPORT / "limit-4096")
+        self.assertEqual(new_report, literary_report)
+
     def test_profile_requires_evidence_and_selects_cheaper_candidate(self):
         from scripts.hw3_cloud_python import learn
         from scripts.hw3_go import PYTHON_POOL

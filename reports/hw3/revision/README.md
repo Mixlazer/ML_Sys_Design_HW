@@ -2,6 +2,8 @@
 
 Отчёт показывает, как маршрутизатор определяет тип запроса и какие модели выполняют задания по Python и литературному письму. Результаты локальных Qwen3 с прежнего стенда сохранены в [первом отчёте](../README.md). Пороги и сценарии описаны в [этапе 2](../../../docs/ml_system_design_doc.md#этап-2-подготовка-прогнозных-моделей).
 
+[Повторный прогон с лимитом 4 096 токенов](limit-4096/README.md) содержит полную валидацию Python и полный литературный профиль. Ниже приведён исходный завершённый эксперимент с лимитом 384 токена.
+
 ## Данные и постановка задачи
 
 Домен размечается по требуемому результату. Для Python требуется исполняемый код, для математики — вычисление, для общих задач — обычный ответ, для литературного подтипа — короткий авторский текст на русском. Символьный TF‑IDF строится по исходным условиям, сохранены отступы и разметка. Тексты генераторам передаются целиком. Оригиналы, переводы и варианты с дополнительным контекстом имеют общий идентификатор семейства.
@@ -101,13 +103,15 @@ Macro‑F1 усредняет F1 по представленным типам з
 $cli = 'C:\путь\к\opencode-cli.exe'
 python -m scripts.hw3_cascade validation --opencode $cli
 python -m scripts.hw3_cascade test --opencode $cli
-python -m scripts.hw3_cloud_python profile --opencode $cli
-python -m scripts.hw3_cloud_python validation --opencode $cli
-python -m scripts.hw3_cloud_python fit
-python -m scripts.hw3_cloud_python test --opencode $cli
-python -m scripts.hw3_cloud_python report
-python -m scripts.hw3_cloud_literary --opencode $cli
+python -m scripts.hw3_cloud_python profile --max-output 384 --opencode $cli
+python -m scripts.hw3_cloud_python validation --max-output 384 --opencode $cli
+python -m scripts.hw3_cloud_python fit --max-output 384
+python -m scripts.hw3_cloud_python test --max-output 384 --opencode $cli
+python -m scripts.hw3_cloud_python report --max-output 384
+python -m scripts.hw3_cloud_literary --max-output 384 --opencode $cli
 ```
+
+Для нового прогона используйте `--max-output 4096`. Это значение используется по умолчанию. Кеш и отчёты прогона разделены по лимиту. Вариант на 4 096 токенах сохраняется в подкаталог `limit-4096`.
 
 Для локальной FRIDA использованы авторские веса и код закреплённой ревизии `30dc5a7fe217d9b11a61866059c0d059ecb7cd38`. После установки PyTorch с CUDA и `torchvision` по выбранной платформе установите `transformers==5.24.1` и `accelerate`, затем скачайте снимок командой `hf download ai-forever/FRIDA-Decisions-V2-1.8B --revision 30dc5a7fe217d9b11a61866059c0d059ecb7cd38 --local-dir data/raw/frida-30dc5a7`. Запуск `python -m scripts.hw3_frida --model-dir data/raw/frida-30dc5a7 --device cuda` сверяет код и веса и оценивает те же запросы второй ступени. [Карточка FRIDA](https://huggingface.co/ai-forever/FRIDA-Decisions-V2-1.8B)
 
