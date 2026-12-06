@@ -1,0 +1,926 @@
+{
+  "B0": "qwen-4b",
+  "reserve": "qwen-1.7b",
+  "resources": [
+    {
+      "endpoint": "qwen-4b",
+      "domain": "*",
+      "cost": 0.44976449250032313,
+      "p95": 1.403980349995252
+    },
+    {
+      "endpoint": "qwen-4b",
+      "domain": "general",
+      "cost": 0.26095243563604703,
+      "p95": 0.40932082999206615
+    },
+    {
+      "endpoint": "qwen-4b",
+      "domain": "math",
+      "cost": 0.28371948341677944,
+      "p95": 0.41704588001011855
+    },
+    {
+      "endpoint": "qwen-4b",
+      "domain": "python",
+      "cost": 0.8079417529161664,
+      "p95": 2.3576179799987584
+    },
+    {
+      "endpoint": "qwen-1.7b",
+      "domain": "*",
+      "cost": 0.25022577388842804,
+      "p95": 0.7512657999817747
+    },
+    {
+      "endpoint": "qwen-1.7b",
+      "domain": "general",
+      "cost": 0.1655352490898805,
+      "p95": 0.24455085998924916
+    },
+    {
+      "endpoint": "qwen-1.7b",
+      "domain": "math",
+      "cost": 0.1509326326818258,
+      "p95": 0.21807368001318533
+    },
+    {
+      "endpoint": "qwen-1.7b",
+      "domain": "python",
+      "cost": 0.4320798916674031,
+      "p95": 0.9674861349849377
+    },
+    {
+      "endpoint": "qwen-0.6b",
+      "domain": "*",
+      "cost": 0.1767799997224705,
+      "p95": 0.3868461050020411
+    },
+    {
+      "endpoint": "qwen-0.6b",
+      "domain": "general",
+      "cost": 0.13899711236440163,
+      "p95": 0.2135098500089953
+    },
+    {
+      "endpoint": "qwen-0.6b",
+      "domain": "math",
+      "cost": 0.14109385804782998,
+      "p95": 0.2186644200177397
+    },
+    {
+      "endpoint": "qwen-0.6b",
+      "domain": "python",
+      "cost": 0.2505548041673465,
+      "p95": 0.48200142000569013
+    }
+  ],
+  "profiles": {
+    "standard": [
+      {
+        "domain": "general",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 135,
+        "groups": 135,
+        "discordant": 42,
+        "loss": 0.13333333333333333,
+        "upper": 0.2074074074074074
+      },
+      {
+        "domain": "general",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 135,
+        "groups": 135,
+        "discordant": 60,
+        "loss": 0.2962962962962963,
+        "upper": 0.37777777777777777
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 138,
+        "groups": 138,
+        "discordant": 51,
+        "loss": 0.15217391304347827,
+        "upper": 0.2318840579710145
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 138,
+        "groups": 138,
+        "discordant": 57,
+        "loss": 0.2536231884057971,
+        "upper": 0.3333333333333333
+      },
+      {
+        "domain": "math",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 105,
+        "groups": 105,
+        "discordant": 23,
+        "loss": 0.12380952380952381,
+        "upper": 0.2
+      },
+      {
+        "domain": "math",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 105,
+        "groups": 105,
+        "discordant": 24,
+        "loss": 0.20952380952380953,
+        "upper": 0.2761904761904762
+      },
+      {
+        "domain": "math",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 100,
+        "groups": 100,
+        "discordant": 23,
+        "loss": 0.09,
+        "upper": 0.17
+      },
+      {
+        "domain": "math",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 100,
+        "groups": 100,
+        "discordant": 25,
+        "loss": 0.19,
+        "upper": 0.27
+      },
+      {
+        "domain": "python",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 31,
+        "loss": 0.125,
+        "upper": 0.2
+      },
+      {
+        "domain": "python",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 46,
+        "loss": 0.31666666666666665,
+        "upper": 0.4
+      },
+      {
+        "domain": "python",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 119,
+        "groups": 119,
+        "discordant": 31,
+        "loss": 0.15966386554621848,
+        "upper": 0.23529411764705882
+      },
+      {
+        "domain": "python",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 119,
+        "groups": 119,
+        "discordant": 41,
+        "loss": 0.29411764705882354,
+        "upper": 0.3697478991596639
+      }
+    ],
+    "complex": [
+      {
+        "domain": "general",
+        "language": "en",
+        "bucket": "simple",
+        "endpoint": "qwen-1.7b",
+        "n": 135,
+        "groups": 135,
+        "discordant": 42,
+        "loss": 0.13333333333333333,
+        "upper": 0.2074074074074074
+      },
+      {
+        "domain": "general",
+        "language": "en",
+        "bucket": "simple",
+        "endpoint": "qwen-0.6b",
+        "n": 135,
+        "groups": 135,
+        "discordant": 60,
+        "loss": 0.2962962962962963,
+        "upper": 0.37777777777777777
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "complex",
+        "endpoint": "qwen-1.7b",
+        "n": 2,
+        "groups": 2,
+        "discordant": 2,
+        "loss": 0.0,
+        "upper": null
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "complex",
+        "endpoint": "qwen-0.6b",
+        "n": 2,
+        "groups": 2,
+        "discordant": 2,
+        "loss": 0.0,
+        "upper": null
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "simple",
+        "endpoint": "qwen-1.7b",
+        "n": 136,
+        "groups": 136,
+        "discordant": 49,
+        "loss": 0.15441176470588236,
+        "upper": 0.23529411764705882
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "simple",
+        "endpoint": "qwen-0.6b",
+        "n": 136,
+        "groups": 136,
+        "discordant": 55,
+        "loss": 0.25735294117647056,
+        "upper": 0.3382352941176471
+      },
+      {
+        "domain": "math",
+        "language": "en",
+        "bucket": "simple",
+        "endpoint": "qwen-1.7b",
+        "n": 105,
+        "groups": 105,
+        "discordant": 23,
+        "loss": 0.12380952380952381,
+        "upper": 0.2
+      },
+      {
+        "domain": "math",
+        "language": "en",
+        "bucket": "simple",
+        "endpoint": "qwen-0.6b",
+        "n": 105,
+        "groups": 105,
+        "discordant": 24,
+        "loss": 0.20952380952380953,
+        "upper": 0.2761904761904762
+      },
+      {
+        "domain": "math",
+        "language": "ru",
+        "bucket": "simple",
+        "endpoint": "qwen-1.7b",
+        "n": 100,
+        "groups": 100,
+        "discordant": 23,
+        "loss": 0.09,
+        "upper": 0.17
+      },
+      {
+        "domain": "math",
+        "language": "ru",
+        "bucket": "simple",
+        "endpoint": "qwen-0.6b",
+        "n": 100,
+        "groups": 100,
+        "discordant": 25,
+        "loss": 0.19,
+        "upper": 0.27
+      },
+      {
+        "domain": "python",
+        "language": "en",
+        "bucket": "simple",
+        "endpoint": "qwen-1.7b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 31,
+        "loss": 0.125,
+        "upper": 0.2
+      },
+      {
+        "domain": "python",
+        "language": "en",
+        "bucket": "simple",
+        "endpoint": "qwen-0.6b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 46,
+        "loss": 0.31666666666666665,
+        "upper": 0.4
+      },
+      {
+        "domain": "python",
+        "language": "ru",
+        "bucket": "simple",
+        "endpoint": "qwen-1.7b",
+        "n": 119,
+        "groups": 119,
+        "discordant": 31,
+        "loss": 0.15966386554621848,
+        "upper": 0.23529411764705882
+      },
+      {
+        "domain": "python",
+        "language": "ru",
+        "bucket": "simple",
+        "endpoint": "qwen-0.6b",
+        "n": 119,
+        "groups": 119,
+        "discordant": 41,
+        "loss": 0.29411764705882354,
+        "upper": 0.3697478991596639
+      },
+      {
+        "domain": "general",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 135,
+        "groups": 135,
+        "discordant": 42,
+        "loss": 0.13333333333333333,
+        "upper": 0.2074074074074074
+      },
+      {
+        "domain": "general",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 135,
+        "groups": 135,
+        "discordant": 60,
+        "loss": 0.2962962962962963,
+        "upper": 0.37777777777777777
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 138,
+        "groups": 138,
+        "discordant": 51,
+        "loss": 0.15217391304347827,
+        "upper": 0.2318840579710145
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 138,
+        "groups": 138,
+        "discordant": 57,
+        "loss": 0.2536231884057971,
+        "upper": 0.3333333333333333
+      },
+      {
+        "domain": "math",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 105,
+        "groups": 105,
+        "discordant": 23,
+        "loss": 0.12380952380952381,
+        "upper": 0.2
+      },
+      {
+        "domain": "math",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 105,
+        "groups": 105,
+        "discordant": 24,
+        "loss": 0.20952380952380953,
+        "upper": 0.2761904761904762
+      },
+      {
+        "domain": "math",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 100,
+        "groups": 100,
+        "discordant": 23,
+        "loss": 0.09,
+        "upper": 0.17
+      },
+      {
+        "domain": "math",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 100,
+        "groups": 100,
+        "discordant": 25,
+        "loss": 0.19,
+        "upper": 0.27
+      },
+      {
+        "domain": "python",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 31,
+        "loss": 0.125,
+        "upper": 0.2
+      },
+      {
+        "domain": "python",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 46,
+        "loss": 0.31666666666666665,
+        "upper": 0.4
+      },
+      {
+        "domain": "python",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 119,
+        "groups": 119,
+        "discordant": 31,
+        "loss": 0.15966386554621848,
+        "upper": 0.23529411764705882
+      },
+      {
+        "domain": "python",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 119,
+        "groups": 119,
+        "discordant": 41,
+        "loss": 0.29411764705882354,
+        "upper": 0.3697478991596639
+      }
+    ],
+    "declared": [
+      {
+        "domain": "general",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 39,
+        "loss": 0.14166666666666666,
+        "upper": 0.225
+      },
+      {
+        "domain": "general",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 56,
+        "loss": 0.3,
+        "upper": 0.39166666666666666
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 118,
+        "groups": 118,
+        "discordant": 48,
+        "loss": 0.15254237288135594,
+        "upper": 0.2457627118644068
+      },
+      {
+        "domain": "general",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 118,
+        "groups": 118,
+        "discordant": 53,
+        "loss": 0.2627118644067797,
+        "upper": 0.3559322033898305
+      },
+      {
+        "domain": "math",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 26,
+        "loss": 0.11666666666666667,
+        "upper": 0.18333333333333332
+      },
+      {
+        "domain": "math",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 28,
+        "loss": 0.21666666666666667,
+        "upper": 0.2833333333333333
+      },
+      {
+        "domain": "math",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 26,
+        "loss": 0.1,
+        "upper": 0.16666666666666666
+      },
+      {
+        "domain": "math",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 29,
+        "loss": 0.19166666666666668,
+        "upper": 0.25833333333333336
+      },
+      {
+        "domain": "python",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 31,
+        "loss": 0.125,
+        "upper": 0.2
+      },
+      {
+        "domain": "python",
+        "language": "en",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 120,
+        "groups": 120,
+        "discordant": 46,
+        "loss": 0.31666666666666665,
+        "upper": 0.4
+      },
+      {
+        "domain": "python",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 119,
+        "groups": 119,
+        "discordant": 31,
+        "loss": 0.15966386554621848,
+        "upper": 0.23529411764705882
+      },
+      {
+        "domain": "python",
+        "language": "ru",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 119,
+        "groups": 119,
+        "discordant": 41,
+        "loss": 0.29411764705882354,
+        "upper": 0.3697478991596639
+      }
+    ],
+    "no_language": [
+      {
+        "domain": "general",
+        "language": "*",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 275,
+        "groups": 142,
+        "discordant": 67,
+        "loss": 0.14545454545454545,
+        "upper": 0.21112903225806426
+      },
+      {
+        "domain": "general",
+        "language": "*",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 275,
+        "groups": 142,
+        "discordant": 83,
+        "loss": 0.27636363636363637,
+        "upper": 0.34782608695652173
+      },
+      {
+        "domain": "math",
+        "language": "*",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 205,
+        "groups": 107,
+        "discordant": 34,
+        "loss": 0.1073170731707317,
+        "upper": 0.16831683168316833
+      },
+      {
+        "domain": "math",
+        "language": "*",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 205,
+        "groups": 107,
+        "discordant": 33,
+        "loss": 0.2,
+        "upper": 0.26108374384236455
+      },
+      {
+        "domain": "python",
+        "language": "*",
+        "bucket": "all",
+        "endpoint": "qwen-1.7b",
+        "n": 240,
+        "groups": 120,
+        "discordant": 47,
+        "loss": 0.14583333333333334,
+        "upper": 0.20416666666666666
+      },
+      {
+        "domain": "python",
+        "language": "*",
+        "bucket": "all",
+        "endpoint": "qwen-0.6b",
+        "n": 240,
+        "groups": 120,
+        "discordant": 61,
+        "loss": 0.30833333333333335,
+        "upper": 0.37083333333333335
+      }
+    ]
+  },
+  "selected": null,
+  "validation": [
+    {
+      "mode": "standard",
+      "margin": 0.0,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "standard",
+      "margin": 0.02,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "standard",
+      "margin": 0.05,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "complex",
+      "margin": 0.0,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "complex",
+      "margin": 0.02,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "complex",
+      "margin": 0.05,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "declared",
+      "margin": 0.0,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "declared",
+      "margin": 0.02,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "declared",
+      "margin": 0.05,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "no_language",
+      "margin": 0.0,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "no_language",
+      "margin": 0.02,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    },
+    {
+      "mode": "no_language",
+      "margin": 0.05,
+      "loss": 0.0,
+      "worst_loss": 0.0,
+      "quality": 0.5208333333333334,
+      "forecast": 0.4479558782516358,
+      "mean_cost": 0.5011727731242691,
+      "changed": 0,
+      "feasible": true
+    }
+  ],
+  "development_sha256": "349174f0539404afff6df011f309f28af279377a894e0e7aa627cef4aebea65e",
+  "models": [
+    {
+      "endpoint": "qwen-4b",
+      "name": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "ollama": "0.40.19",
+      "system": "Follow the user instructions. Provide only the requested answer.",
+      "max_output": {
+        "general": 16,
+        "math": 24,
+        "python": 192
+      },
+      "structured_system": "Solve the task. Place the final answer in the JSON field answer.",
+      "structured_answer_types": {
+        "math": {
+          "type": "number"
+        },
+        "general": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "seed": 42
+    },
+    {
+      "endpoint": "qwen-1.7b",
+      "name": "qwen3:1.7b-q4_K_M",
+      "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "ollama": "0.40.19",
+      "system": "Follow the user instructions. Provide only the requested answer.",
+      "max_output": {
+        "general": 16,
+        "math": 24,
+        "python": 192
+      },
+      "structured_system": "Solve the task. Place the final answer in the JSON field answer.",
+      "structured_answer_types": {
+        "math": {
+          "type": "number"
+        },
+        "general": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "seed": 42
+    },
+    {
+      "endpoint": "qwen-0.6b",
+      "name": "qwen3:0.6b-q4_K_M",
+      "digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+      "ollama": "0.40.19",
+      "system": "Follow the user instructions. Provide only the requested answer.",
+      "max_output": {
+        "general": 16,
+        "math": 24,
+        "python": 192
+      },
+      "structured_system": "Solve the task. Place the final answer in the JSON field answer.",
+      "structured_answer_types": {
+        "math": {
+          "type": "number"
+        },
+        "general": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "seed": 42
+    }
+  ]
+}

@@ -1,0 +1,1131 @@
+{
+  "splits": {
+    "external": {
+      "tasks": 214,
+      "groups": 96,
+      "cells": {
+        "general/en": 59,
+        "general/ru": 59,
+        "math/en": 32,
+        "math/ru": 32,
+        "python/en": 32
+      },
+      "max_prompt_tokens": 576,
+      "recognition": {
+        "macro_f1": 0.9919078742608155,
+        "domain_accuracy": 0.9906542056074766,
+        "unknown_domain": 0.0,
+        "language_accuracy": 1.0,
+        "unknown_language": 0.0,
+        "complex_tasks": 3,
+        "confusion": {
+          "general": {
+            "general": 118,
+            "math": 0,
+            "python": 0,
+            "unknown": 0
+          },
+          "math": {
+            "general": 2,
+            "math": 62,
+            "python": 0,
+            "unknown": 0
+          },
+          "python": {
+            "general": 0,
+            "math": 0,
+            "python": 32,
+            "unknown": 0
+          }
+        }
+      },
+      "models": {
+        "qwen-4b": {
+          "quality": 0.6109110169491525,
+          "outcomes": {
+            "correct": 149,
+            "wrong": 61,
+            "format": 4
+          },
+          "output_limit_hits": 5,
+          "executor_seconds": 0.4816194962604877
+        },
+        "qwen-1.7b": {
+          "quality": 0.48633474576271185,
+          "outcomes": {
+            "correct": 119,
+            "wrong": 95
+          },
+          "output_limit_hits": 0,
+          "executor_seconds": 0.21397545420474035
+        },
+        "qwen-0.6b": {
+          "quality": 0.3320974576271186,
+          "outcomes": {
+            "wrong": 117,
+            "correct": 87,
+            "format": 10
+          },
+          "output_limit_hits": 9,
+          "executor_seconds": 0.18827416355056006
+        }
+      },
+      "strategies": {
+        "B0": {
+          "quality": 0.6109110169491525,
+          "loss": 0.0,
+          "upper95": 0.0,
+          "executor_seconds": 0.4816194962604877,
+          "quantiles": {
+            "p50": 0.29370819999894593,
+            "p95": 1.9198369999969145,
+            "p99": 2.469429087989265
+          },
+          "errors": 0,
+          "choices": {
+            "qwen-4b": 214
+          },
+          "reasons": {
+            "fixed": 214
+          },
+          "outcomes": {
+            "correct": 149,
+            "wrong": 61,
+            "format": 4
+          },
+          "wins": 0,
+          "losses": 0,
+          "ties": 214,
+          "slices": {
+            "general/en": {
+              "n": 59,
+              "groups": 32,
+              "quality": 0.9661016949152542,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "general/ru": {
+              "n": 59,
+              "groups": 32,
+              "quality": 0.9322033898305084,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/en": {
+              "n": 32,
+              "groups": 32,
+              "quality": 0.21875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/ru": {
+              "n": 32,
+              "groups": 32,
+              "quality": 0.21875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/en": {
+              "n": 32,
+              "groups": 32,
+              "quality": 0.71875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            }
+          },
+          "savings": 0.0
+        },
+        "B1": {
+          "quality": 0.3320974576271186,
+          "loss": 0.2788135593220339,
+          "upper95": 0.34426692226335265,
+          "executor_seconds": 0.18827416355056006,
+          "quantiles": {
+            "p50": 0.14332210000429768,
+            "p95": 0.6300621499976837,
+            "p99": 0.7338083460062627
+          },
+          "errors": 0,
+          "choices": {
+            "qwen-0.6b": 214
+          },
+          "reasons": {
+            "cheapest": 214
+          },
+          "outcomes": {
+            "wrong": 117,
+            "correct": 87,
+            "format": 10
+          },
+          "wins": 4,
+          "losses": 66,
+          "ties": 144,
+          "slices": {
+            "general/en": {
+              "n": 59,
+              "groups": 32,
+              "quality": 0.6949152542372882,
+              "loss": 0.2711864406779661,
+              "interval": [
+                0.1724137931034483,
+                0.3684210526315789
+              ],
+              "discordant": 16
+            },
+            "general/ru": {
+              "n": 59,
+              "groups": 32,
+              "quality": 0.559322033898305,
+              "loss": 0.3728813559322034,
+              "interval": [
+                0.24193548387096775,
+                0.5081967213114754
+              ],
+              "discordant": 22
+            },
+            "math/en": {
+              "n": 32,
+              "groups": 32,
+              "quality": 0.09375,
+              "loss": 0.125,
+              "interval": [
+                -0.0625,
+                0.3125
+              ],
+              "discordant": 10
+            },
+            "math/ru": {
+              "n": 32,
+              "groups": 32,
+              "quality": 0.09375,
+              "loss": 0.125,
+              "interval": [
+                0.0,
+                0.28125
+              ],
+              "discordant": 6
+            },
+            "python/en": {
+              "n": 32,
+              "groups": 32,
+              "quality": 0.21875,
+              "loss": 0.5,
+              "interval": [
+                0.3125,
+                0.6875
+              ],
+              "discordant": 16
+            }
+          },
+          "savings": 0.6090811003034426
+        },
+        "MVP": {
+          "quality": 0.6109110169491525,
+          "loss": 0.0,
+          "upper95": 0.0,
+          "executor_seconds": 0.4816194962604877,
+          "quantiles": {
+            "p50": 0.29370819999894593,
+            "p95": 1.9198369999969145,
+            "p99": 2.469429087989265
+          },
+          "errors": 0,
+          "choices": {
+            "qwen-4b": 214
+          },
+          "reasons": {
+            "fixed": 214
+          },
+          "outcomes": {
+            "correct": 149,
+            "wrong": 61,
+            "format": 4
+          },
+          "wins": 0,
+          "losses": 0,
+          "ties": 214,
+          "slices": {
+            "general/en": {
+              "n": 59,
+              "groups": 32,
+              "quality": 0.9661016949152542,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "general/ru": {
+              "n": 59,
+              "groups": 32,
+              "quality": 0.9322033898305084,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/en": {
+              "n": 32,
+              "groups": 32,
+              "quality": 0.21875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/ru": {
+              "n": 32,
+              "groups": 32,
+              "quality": 0.21875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/en": {
+              "n": 32,
+              "groups": 32,
+              "quality": 0.71875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            }
+          },
+          "savings": 0.0
+        }
+      }
+    },
+    "profile": {
+      "tasks": 720,
+      "groups": 360,
+      "cells": {
+        "general/en": 120,
+        "general/ru": 120,
+        "math/en": 120,
+        "math/ru": 120,
+        "python/en": 120,
+        "python/ru": 120
+      },
+      "max_prompt_tokens": 1188,
+      "recognition": {
+        "macro_f1": 0.9511290498527326,
+        "domain_accuracy": 0.9513888888888888,
+        "unknown_domain": 0.0,
+        "language_accuracy": 0.9958333333333333,
+        "unknown_language": 0.004166666666666667,
+        "complex_tasks": 2,
+        "confusion": {
+          "general": {
+            "general": 240,
+            "math": 0,
+            "python": 0,
+            "unknown": 0
+          },
+          "math": {
+            "general": 35,
+            "math": 205,
+            "python": 0,
+            "unknown": 0
+          },
+          "python": {
+            "general": 0,
+            "math": 0,
+            "python": 240,
+            "unknown": 0
+          }
+        }
+      },
+      "models": {
+        "qwen-4b": {
+          "quality": 0.5194444444444445,
+          "outcomes": {
+            "correct": 374,
+            "wrong": 333,
+            "format": 13
+          },
+          "output_limit_hits": 14,
+          "executor_seconds": 0.44976449250032313
+        },
+        "qwen-1.7b": {
+          "quality": 0.38472222222222224,
+          "outcomes": {
+            "wrong": 440,
+            "correct": 277,
+            "format": 3
+          },
+          "output_limit_hits": 4,
+          "executor_seconds": 0.25022577388842804
+        },
+        "qwen-0.6b": {
+          "quality": 0.25416666666666665,
+          "outcomes": {
+            "wrong": 531,
+            "correct": 183,
+            "format": 6
+          },
+          "output_limit_hits": 4,
+          "executor_seconds": 0.1767799997224705
+        }
+      },
+      "strategies": {}
+    },
+    "test": {
+      "tasks": 240,
+      "groups": 120,
+      "cells": {
+        "general/en": 40,
+        "general/ru": 40,
+        "math/en": 40,
+        "math/ru": 40,
+        "python/en": 40,
+        "python/ru": 40
+      },
+      "max_prompt_tokens": 1022,
+      "recognition": {
+        "macro_f1": 0.9262614584008891,
+        "domain_accuracy": 0.925,
+        "unknown_domain": 0.004166666666666667,
+        "language_accuracy": 0.9916666666666667,
+        "unknown_language": 0.008333333333333333,
+        "complex_tasks": 0,
+        "confusion": {
+          "general": {
+            "general": 80,
+            "math": 0,
+            "python": 0,
+            "unknown": 0
+          },
+          "math": {
+            "general": 17,
+            "math": 63,
+            "python": 0,
+            "unknown": 0
+          },
+          "python": {
+            "general": 0,
+            "math": 0,
+            "python": 79,
+            "unknown": 1
+          }
+        }
+      },
+      "models": {
+        "qwen-4b": {
+          "quality": 0.4666666666666666,
+          "outcomes": {
+            "wrong": 124,
+            "correct": 112,
+            "format": 4
+          },
+          "output_limit_hits": 4,
+          "executor_seconds": 0.4517955816664055
+        },
+        "qwen-1.7b": {
+          "quality": 0.3458333333333334,
+          "outcomes": {
+            "wrong": 152,
+            "correct": 83,
+            "format": 5
+          },
+          "output_limit_hits": 5,
+          "executor_seconds": 0.25701887500153336
+        },
+        "qwen-0.6b": {
+          "quality": 0.20833333333333334,
+          "outcomes": {
+            "wrong": 188,
+            "correct": 50,
+            "format": 2
+          },
+          "output_limit_hits": 2,
+          "executor_seconds": 0.16802480208185683
+        }
+      },
+      "strategies": {
+        "B0": {
+          "quality": 0.4666666666666666,
+          "loss": 0.0,
+          "upper95": 0.0,
+          "executor_seconds": 0.4517955816664055,
+          "quantiles": {
+            "p50": 0.29676800000015646,
+            "p95": 1.4114341200067428,
+            "p99": 2.4266393910080657
+          },
+          "errors": 0,
+          "choices": {
+            "qwen-4b": 240
+          },
+          "reasons": {
+            "fixed": 240
+          },
+          "outcomes": {
+            "wrong": 124,
+            "correct": 112,
+            "format": 4
+          },
+          "wins": 0,
+          "losses": 0,
+          "ties": 240,
+          "slices": {
+            "general/en": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.625,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "general/ru": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.575,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/en": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.25,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/ru": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.225,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/en": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.575,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/ru": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.55,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            }
+          },
+          "savings": 0.0
+        },
+        "B1": {
+          "quality": 0.20833333333333334,
+          "loss": 0.2583333333333333,
+          "upper95": 0.325,
+          "executor_seconds": 0.16802480208185683,
+          "quantiles": {
+            "p50": 0.14326884999172762,
+            "p95": 0.3351122449821559,
+            "p99": 0.5089961439973543
+          },
+          "errors": 0,
+          "choices": {
+            "qwen-0.6b": 240
+          },
+          "reasons": {
+            "cheapest": 240
+          },
+          "outcomes": {
+            "wrong": 188,
+            "correct": 50,
+            "format": 2
+          },
+          "wins": 10,
+          "losses": 72,
+          "ties": 158,
+          "slices": {
+            "general/en": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.425,
+              "loss": 0.2,
+              "interval": [
+                0.0,
+                0.4
+              ],
+              "discordant": 18
+            },
+            "general/ru": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.275,
+              "loss": 0.3,
+              "interval": [
+                0.125,
+                0.475
+              ],
+              "discordant": 16
+            },
+            "math/en": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.0,
+              "loss": 0.25,
+              "interval": [
+                0.125,
+                0.4
+              ],
+              "discordant": 10
+            },
+            "math/ru": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.0,
+              "loss": 0.225,
+              "interval": [
+                0.1,
+                0.35
+              ],
+              "discordant": 9
+            },
+            "python/en": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.275,
+              "loss": 0.3,
+              "interval": [
+                0.125,
+                0.475
+              ],
+              "discordant": 16
+            },
+            "python/ru": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.275,
+              "loss": 0.275,
+              "interval": [
+                0.125,
+                0.425
+              ],
+              "discordant": 13
+            }
+          },
+          "savings": 0.6280955173087059
+        },
+        "MVP": {
+          "quality": 0.4666666666666666,
+          "loss": 0.0,
+          "upper95": 0.0,
+          "executor_seconds": 0.4517955816664055,
+          "quantiles": {
+            "p50": 0.29676800000015646,
+            "p95": 1.4114341200067428,
+            "p99": 2.4266393910080657
+          },
+          "errors": 0,
+          "choices": {
+            "qwen-4b": 240
+          },
+          "reasons": {
+            "fixed": 240
+          },
+          "outcomes": {
+            "wrong": 124,
+            "correct": 112,
+            "format": 4
+          },
+          "wins": 0,
+          "losses": 0,
+          "ties": 240,
+          "slices": {
+            "general/en": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.625,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "general/ru": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.575,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/en": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.25,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/ru": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.225,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/en": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.575,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/ru": {
+              "n": 40,
+              "groups": 40,
+              "quality": 0.55,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            }
+          },
+          "savings": 0.0
+        }
+      }
+    },
+    "validation": {
+      "tasks": 480,
+      "groups": 240,
+      "cells": {
+        "general/en": 80,
+        "general/ru": 80,
+        "math/en": 80,
+        "math/ru": 80,
+        "python/en": 80,
+        "python/ru": 80
+      },
+      "max_prompt_tokens": 1085,
+      "recognition": {
+        "macro_f1": 0.9348493767491816,
+        "domain_accuracy": 0.9333333333333333,
+        "unknown_domain": 0.004166666666666667,
+        "language_accuracy": 0.9979166666666667,
+        "unknown_language": 0.0020833333333333333,
+        "complex_tasks": 2,
+        "confusion": {
+          "general": {
+            "general": 160,
+            "math": 0,
+            "python": 0,
+            "unknown": 0
+          },
+          "math": {
+            "general": 30,
+            "math": 130,
+            "python": 0,
+            "unknown": 0
+          },
+          "python": {
+            "general": 0,
+            "math": 0,
+            "python": 158,
+            "unknown": 2
+          }
+        }
+      },
+      "models": {
+        "qwen-4b": {
+          "quality": 0.5208333333333334,
+          "outcomes": {
+            "correct": 250,
+            "wrong": 209,
+            "format": 20,
+            "error": 1
+          },
+          "output_limit_hits": 19,
+          "executor_seconds": 0.5011727731242691
+        },
+        "qwen-1.7b": {
+          "quality": 0.34166666666666673,
+          "outcomes": {
+            "wrong": 305,
+            "correct": 164,
+            "format": 10,
+            "error": 1
+          },
+          "output_limit_hits": 11,
+          "executor_seconds": 0.26574040395828324
+        },
+        "qwen-0.6b": {
+          "quality": 0.2416666666666667,
+          "outcomes": {
+            "wrong": 357,
+            "correct": 116,
+            "format": 6,
+            "error": 1
+          },
+          "output_limit_hits": 4,
+          "executor_seconds": 0.1842247335413664
+        }
+      },
+      "strategies": {
+        "B0": {
+          "quality": 0.5208333333333334,
+          "loss": 0.0,
+          "upper95": 0.0,
+          "executor_seconds": 0.5011727731242691,
+          "quantiles": {
+            "p50": 0.29081560000486206,
+            "p95": 1.7097439599921882,
+            "p99": 2.4733430099950056
+          },
+          "errors": 1,
+          "choices": {
+            "qwen-4b": 480
+          },
+          "reasons": {
+            "fixed": 480
+          },
+          "outcomes": {
+            "correct": 250,
+            "wrong": 209,
+            "format": 20,
+            "error": 1
+          },
+          "wins": 0,
+          "losses": 0,
+          "ties": 480,
+          "slices": {
+            "general/en": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.7625,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "general/ru": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.5875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/en": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.325,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/ru": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.3125,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/en": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.5875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/ru": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.55,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            }
+          },
+          "savings": 0.0
+        },
+        "B1": {
+          "quality": 0.2416666666666667,
+          "loss": 0.2791666666666667,
+          "upper95": 0.32916666666666666,
+          "executor_seconds": 0.1842247335413664,
+          "quantiles": {
+            "p50": 0.1499619999958668,
+            "p95": 0.43971889500971834,
+            "p99": 0.6769920389819883
+          },
+          "errors": 1,
+          "choices": {
+            "qwen-0.6b": 480
+          },
+          "reasons": {
+            "cheapest": 480
+          },
+          "outcomes": {
+            "wrong": 357,
+            "correct": 116,
+            "format": 6,
+            "error": 1
+          },
+          "wins": 32,
+          "losses": 166,
+          "ties": 282,
+          "slices": {
+            "general/en": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.4,
+              "loss": 0.3625,
+              "interval": [
+                0.225,
+                0.5
+              ],
+              "discordant": 41
+            },
+            "general/ru": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.3375,
+              "loss": 0.25,
+              "interval": [
+                0.1,
+                0.4
+              ],
+              "discordant": 44
+            },
+            "math/en": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.0875,
+              "loss": 0.2375,
+              "interval": [
+                0.125,
+                0.35
+              ],
+              "discordant": 27
+            },
+            "math/ru": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.0625,
+              "loss": 0.25,
+              "interval": [
+                0.15,
+                0.3625
+              ],
+              "discordant": 24
+            },
+            "python/en": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.3125,
+              "loss": 0.275,
+              "interval": [
+                0.15,
+                0.4
+              ],
+              "discordant": 30
+            },
+            "python/ru": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.25,
+              "loss": 0.3,
+              "interval": [
+                0.175,
+                0.425
+              ],
+              "discordant": 32
+            }
+          },
+          "savings": 0.6324127258691152
+        },
+        "MVP": {
+          "quality": 0.5208333333333334,
+          "loss": 0.0,
+          "upper95": 0.0,
+          "executor_seconds": 0.5011727731242691,
+          "quantiles": {
+            "p50": 0.29081560000486206,
+            "p95": 1.7097439599921882,
+            "p99": 2.4733430099950056
+          },
+          "errors": 1,
+          "choices": {
+            "qwen-4b": 480
+          },
+          "reasons": {
+            "fixed": 480
+          },
+          "outcomes": {
+            "correct": 250,
+            "wrong": 209,
+            "format": 20,
+            "error": 1
+          },
+          "wins": 0,
+          "losses": 0,
+          "ties": 480,
+          "slices": {
+            "general/en": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.7625,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "general/ru": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.5875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/en": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.325,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "math/ru": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.3125,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/en": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.5875,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            },
+            "python/ru": {
+              "n": 80,
+              "groups": 80,
+              "quality": 0.55,
+              "loss": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "discordant": 0
+            }
+          },
+          "savings": 0.0
+        }
+      }
+    }
+  },
+  "attempts": 4962,
+  "matrix_sha256": "ef9ff85d98801ec6f32007f02c51668a491a43c20d91555b31b2a8d5c66bb8e7"
+}
