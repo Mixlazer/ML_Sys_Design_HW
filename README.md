@@ -6,35 +6,40 @@
 
 ## Домашнее задание №3
 
-В обновлении ветки обучен классификатор TF‑IDF + LogReg, проверены модели решений для второй ступени и сравнены облачные пулы для Python и коротких русских литературных текстов. [Обновлённый эксперимент и графики](reports/hw3/revision/README.md).
+Обучили классификатор TF‑IDF с логистической регрессией, проверили Jev как вторую ступень и сравнили модели OpenCode Go для генерации Python и коротких литературных текстов на русском.
 
-На реальных ответах трёх локальных моделей Qwen3 обучены профили качества и сравнены B0 (фиксированная модель), B1 (минимальные ожидаемые затраты) и MVP (выбор с допуском по качеству). Сравнение включает шесть комбинаций домена и языка, отложенную выборку и отдельный внешний тест.
-
-- [Отчёт, метрики и графики](reports/hw3/README.md)
+- [Основной отчёт и графики](reports/hw3/revision/README.md)
+- [Повторный прогон с лимитом 4 096 токенов](reports/hw3/revision/limit-4096/README.md)
 - [Этап 2. Подготовка прогнозных моделей](docs/ml_system_design_doc.md#этап-2-подготовка-прогнозных-моделей)
 - [Раздел 3. Подготовка пилота](docs/ml_system_design_doc.md#3-подготовка-пилота)
 
 ### Воспроизведение ДЗ №3
 
-Установите Python 3.12 и Ollama. Команды выполняются из корня репозитория в активном окружении `.venv`. Прогон с генерацией использует локальные модели и требует около 5 ГБ диска для их весов. На NVIDIA RTX 3060 Laptop измерения идут последовательно после прогрева каждого кандидата.
+Используйте Python 3.12. Выполняйте команды из корня репозитория в активном окружении `.venv`. Подготовка данных и проверка Python-кода выполняются на компьютере, генерация и решения Jev — через OpenCode Go.
 
 ```bash
 python -m pip install -e ".[eda,hw3,dev]"
 python scripts/fetch_data.py --hw3
-ollama pull qwen3:4b-instruct-2507-q4_K_M
-ollama pull qwen3:1.7b-q4_K_M
-ollama pull qwen3:0.6b-q4_K_M
 python -m scripts.hw3_run prepare
-python -m scripts.hw3_run development
-python -m scripts.hw3_report fit
-python -m scripts.hw3_run heldout
-python -m scripts.hw3_report evaluate
-python -m unittest discover -s tests -v
 ```
 
-Ollama должен отвечать на `127.0.0.1:11434`. Сбор сохраняет каждый завершённый вызов в `data/raw/hw3/attempts.db`. После прерывания повтор команды продолжает измерения. Для независимого прогона используйте отдельную копию репозитория или переместите локальный кеш `data/raw/hw3` целиком. Версии снимков и модели сверяются по SHA‑256.
+Во втором блоке укажите путь к CLI с активным доступом к OpenCode. Если ключ уже задан в переменной окружения `OPENCODE_API_KEY`, аргументы `--opencode $cli` можно опустить.
 
-Пересчёт сводки и графиков по приложенной матрице выполняется без запуска моделей командой `python -m scripts.hw3_report replay`.
+```powershell
+$cli = 'C:\путь\к\opencode-cli.exe'
+python -m scripts.hw3_cascade validation --opencode $cli
+python -m scripts.hw3_cascade test --opencode $cli
+python -m scripts.hw3_cloud_python profile --opencode $cli
+python -m scripts.hw3_cloud_python validation --opencode $cli
+python -m scripts.hw3_cloud_python fit
+python -m scripts.hw3_cloud_python test --opencode $cli
+python -m scripts.hw3_cloud_python report
+python -m scripts.hw3_cloud_literary --opencode $cli
+```
+
+Новые прогоны используют лимит 4 096 токенов. Повторный запуск продолжает сбор из кеша `data/raw/hw3`. Чтобы воспроизвести исходное облачное сравнение, добавьте `--max-output 384` к командам `hw3_cloud_python` и `hw3_cloud_literary`.
+
+Для перестроения графиков по опубликованным данным запустите `python -m scripts.hw3_revision_plots`. Для проверки кода запустите `python -m unittest discover -s tests -v`. [Команды для отдельного эксперимента с Qwen3 и Ollama](reports/hw3/README.md#воспроизведение-локального-эксперимента)
 
 ## Домашнее задание №2
 

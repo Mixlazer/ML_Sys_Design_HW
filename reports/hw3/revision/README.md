@@ -97,22 +97,10 @@ Macro‑F1 усредняет F1 по представленным типам з
 
 ## Воспроизведение
 
-Нужно окружение из [корневой инструкции](../../../README.md#воспроизведение-дз-3) и подготовленный кеш командой `python -m scripts.hw3_run prepare`. Для новых облачных запросов используется `OPENCODE_API_KEY` или `--opencode` с путём к настроенному CLI OpenCode. Ключ в Git не попадает. Сбор проверяет расход квоты и источник оплаты, ответы записываются только в исключённый из Git кеш.
+Команды подготовки данных, запуска через OpenCode Go и перестроения графиков приведены в [корневой инструкции](../../../README.md#воспроизведение-дз-3). Для пересчёта каскада из сохранённого кеша решений используйте `python -m scripts.hw3_cascade test --replay`. Метка сложности вычисляется по опубликованным оценкам ответов Qwen3 из [матрицы первого эксперимента](../attempts.csv.gz).
 
-```powershell
-$cli = 'C:\путь\к\opencode-cli.exe'
-python -m scripts.hw3_cascade validation --opencode $cli
-python -m scripts.hw3_cascade test --opencode $cli
-python -m scripts.hw3_cloud_python profile --max-output 384 --opencode $cli
-python -m scripts.hw3_cloud_python validation --max-output 384 --opencode $cli
-python -m scripts.hw3_cloud_python fit --max-output 384
-python -m scripts.hw3_cloud_python test --max-output 384 --opencode $cli
-python -m scripts.hw3_cloud_python report --max-output 384
-python -m scripts.hw3_cloud_literary --max-output 384 --opencode $cli
-```
+Суммарная стоимость сервиса, время очередей, резервные попытки и человеческая оценка текстов проверяются в [пилоте](../../../docs/ml_system_design_doc.md#3-подготовка-пилота).
 
-Для нового прогона используйте `--max-output 4096`. Это значение используется по умолчанию. Кеш и отчёты прогона разделены по лимиту. Вариант на 4 096 токенах сохраняется в подкаталог `limit-4096`.
+### Сравнение с локальной FRIDA
 
 Для локальной FRIDA использованы авторские веса и код закреплённой ревизии `30dc5a7fe217d9b11a61866059c0d059ecb7cd38`. После установки PyTorch с CUDA и `torchvision` по выбранной платформе установите `transformers==5.24.1` и `accelerate`, затем скачайте снимок командой `hf download ai-forever/FRIDA-Decisions-V2-1.8B --revision 30dc5a7fe217d9b11a61866059c0d059ecb7cd38 --local-dir data/raw/frida-30dc5a7`. Запуск `python -m scripts.hw3_frida --model-dir data/raw/frida-30dc5a7 --device cuda` сверяет код и веса и оценивает те же запросы второй ступени. [Карточка FRIDA](https://huggingface.co/ai-forever/FRIDA-Decisions-V2-1.8B)
-
-При наличии сохранённого кеша решений `python -m scripts.hw3_cascade test --replay` пересчитывает каскад. Для перестроения двух фигур по приложенным сводкам достаточно `python -m scripts.hw3_revision_plots`. Суммарная стоимость сервиса, время очередей, резервные попытки и человеческая оценка текстов проверяются в [пилоте](../../../docs/ml_system_design_doc.md#3-подготовка-пилота).
