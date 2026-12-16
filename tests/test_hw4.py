@@ -1,11 +1,17 @@
 """Проверка каскада и контракта OpenCode Go без расхода квоты."""
 
+import csv
 import json
 import threading
 import unittest
+from contextlib import redirect_stdout
 from http.client import HTTPConnection
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from scripts import hw4_load, hw4_plot
 from scripts.hw3_go import JEV
 from scripts.hw4_replay import replay
 from scripts.hw4_service import CLOUD, PROFILE, Go, Server, route
@@ -142,6 +148,38 @@ class RouterTests(unittest.TestCase):
         self.assertEqual(len(rows), 60)
         self.assertEqual(sum(r["classifier"] == "jev" for r in rows), 14)
         self.assertEqual(sum(r["grade"] == "correct" for r in rows), 36)
+
+    def test_http_load_with_mock_go(self):
+        with (
+            TemporaryDirectory() as temp,
+            patch.object(hw4_load, "OUT", Path(temp)),
+            patch.object(hw4_plot, "OUT", Path(temp)),
+            patch.object(hw4_load, "connect", return_value=self.go),
+            patch("sys.argv", ["hw4_load", "route"]),
+            redirect_stdout(StringIO()),
+        ):
+            hw4_load.main()
+            with (Path(temp) / "route.csv").open(encoding="utf-8") as file:
+                rows = list(csv.DictReader(file))
+            self.assertEqual(len(rows), 24)
+            self.assertEqual(sum(int(r["jev"]) for r in rows), 12)
+            self.assertTrue(all(r["billing_source"] == "go" and r["http"] == "200" for r in rows))
+            hw4_plot.route_report()
+            hw4_plot.plot("route")
+            for name in ("route.md", "route.png"):
+                self.assertGreater((Path(temp) / name).stat().st_size, 100)
+
+    def test_stop_before_generation(self):
+        self.percent = 95
+        with (
+            TemporaryDirectory() as temp,
+            patch.object(hw4_load, "OUT", Path(temp)),
+            patch.object(hw4_load, "connect", return_value=self.go),
+            patch("sys.argv", ["hw4_load", "route"]),
+            self.assertRaises(RuntimeError),
+        ):
+            hw4_load.main()
+        self.assertEqual([x[0] for x in self.calls], ["/v1/models", "/v1/usage"])
 
     def test_http(self):
         with Server(0, self.go) as server:

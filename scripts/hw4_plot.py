@@ -33,14 +33,19 @@ def summary(path):
         yield n, rate, q[1]
 
 
-def main():
+def plot(path):
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
     fig.subplots_adjust(left=0.07, right=0.97, bottom=0.22, top=0.81, wspace=0.24)
-    clients, rate, p95 = zip(*summary("predict"), strict=True)
+    clients, rate, p95 = zip(*summary(path), strict=True)
+    if path == "route":
+        p95 = tuple(v / 1000 for v in p95)
     for ax, values, title, color in zip(
         axes,
         [rate, p95],
-        ["Пропускная способность, запр./с", "Задержка HTTP, p95 в мс"],
+        [
+            "Пропускная способность, запр./с",
+            "Задержка HTTP, p95 в мс" if path == "predict" else "Задержка HTTP, p95 в с",
+        ],
         ["#00695f", "#a34117"],
         strict=True,
     ):
@@ -57,19 +62,69 @@ def main():
         ax.set_axisbelow(True)
         for x, v in zip(clients, values, strict=True):
             ax.annotate(
-                f"{v:.1f}".replace(".", ","),
+                (f"{v:.1f}" if path == "predict" else f"{v:.2f}").replace(".", ","),
                 (x, v),
-                xytext=(-10 if x in (1, 4) and values is rate else 0, 12),
+                xytext=(-10 if path == "predict" and x in (1, 4) and values is rate else 0, 12),
                 textcoords="offset points",
                 ha="center",
                 color=color,
                 weight="bold",
                 fontsize=11,
             )
-    fig.supxlabel("Число одновременных клиентов · POST /predict", y=0.035, fontsize=12)
-    fig.savefig(OUT / "load.png", dpi=155, bbox_inches="tight", pad_inches=0.19)
+    fig.supxlabel(f"Число одновременных клиентов · POST /{path}", y=0.035, fontsize=12)
+    fig.savefig(
+        OUT / ("load.png" if path == "predict" else "route.png"),
+        dpi=155,
+        bbox_inches="tight",
+        pad_inches=0.19,
+    )
+    plt.close(fig)
+
+
+def route_report():
+    with (OUT / "route.csv").open(encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+    lines = [
+        "# Нагрузочный тест OpenCode Go",
+        "",
+        "По восемь запросов на серию. Два прогревочных запроса исключены. Задержка учитывает все исходы, включая ошибки. При таком объёме p95 равен максимуму.",
+        "",
+        "| Клиенты | Запросы | Запр./с | p50, с | p95, с | Полные ответы | Обрывы | Ошибки HTTP и сети | Вызовы Jev с ответом |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for n in (1, 2, 4):
+        batch = [r for r in rows if int(r["clients"]) == n]
+        if len(batch) != 8 or any(
+            r["http"] == "200" and r["billing_source"] != "go" for r in batch
+        ):
+            raise ValueError("Неполная серия или неподтверждённый источник оплаты")
+        ms = [float(r["ms"]) / 1000 for r in batch]
+        values = [
+            n,
+            len(batch),
+            f"{len(batch) / float(batch[0]['seconds']):.3f}",
+            f"{quantile(ms, 0.5):.2f}",
+            f"{quantile(ms, 0.95):.2f}",
+            sum(r["status"] == "ok" for r in batch),
+            sum(r["status"] == "truncated" for r in batch),
+            sum(r["http"] != "200" for r in batch),
+            sum(int(r["jev"]) for r in batch),
+        ]
+        lines.append("| " + " | ".join(str(x).replace(".", ",") for x in values) + " |")
+    lines += [
+        "",
+        "![Пропускная способность и задержка](route.png)",
+        "",
+        "[Все измерения](route.csv)",
+    ]
+    (OUT / "route.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def main():
+    plot("predict")
     if (OUT / "route.csv").exists():
-        list(summary("route"))
+        route_report()
+        plot("route")
 
 
 if __name__ == "__main__":
