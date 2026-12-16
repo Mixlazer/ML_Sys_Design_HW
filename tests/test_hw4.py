@@ -1,100 +1,161 @@
-"""Проверки контракта, политики и отказов без платных вызовов."""
+"""Проверка каскада и контракта OpenCode Go без расхода квоты."""
 
 import json
-import os
 import threading
 import unittest
 from http.client import HTTPConnection
 from unittest.mock import patch
 
-from scripts.hw4_service import MODELS, Server, route
+from scripts.hw3_go import JEV
+from scripts.hw4_replay import replay
+from scripts.hw4_service import CLOUD, PROFILE, Go, Server, route
 
-
-def success(*args):
-    return "42", "stop", None
+CODE = "Напиши функцию на Python, которая возвращает сумму двух чисел."
+POEM = "Напиши басню о лисе."
 
 
 class RouterTests(unittest.TestCase):
-    def test_classifier(self):
-        code, data = route({"text": "Сколько будет 2+2?"}, execute=False)
-        self.assertEqual((code, data["domain"], data["attempts"]), (200, "math", []))
-        self.assertGreater(data["confidence"], 0.5)
-        self.assertEqual(data["model"], MODELS["qwen-4b"])
+    def setUp(self):
+        self.calls = []
+        self.percent = 10
+        self.billing = "go"
+        self.finish = "stop"
+        self.answer = "ответ"
+        self.choice = "literary_ru"
+        self.mock = patch("scripts.hw4_service.go_request", side_effect=self.request)
+        self.mock.start()
+        self.addCleanup(self.mock.stop)
+        self.go = Go("test")
 
-    def test_validation(self):
+    def request(self, path, token="", data=None, timeout=30):
+        self.calls.append((path, data))
+        self.assertTrue(0 < timeout <= 30)
+        if path == "/v1/models":
+            rows = {
+                key: {"id": key, "canonical_id": v["revision"], "cost": {"text": v["cost"]}}
+                for report in CLOUD.values()
+                for key, v in report["manifest"]["models"].items()
+            }
+            rows[JEV] = {
+                "id": JEV,
+                "canonical_id": "typesafe/jev-1.14.0",
+                "cost": rows["minimax-m4"]["cost"],
+            }
+            return {"data": list(rows.values())}
+        self.assertEqual(token, "test")
+        if path == "/v1/usage":
+            return {"usage": {"week": {"percent": self.percent, "status": "ok"}}}
+        usage = {
+            "opencode": {
+                "billing_source": self.billing,
+                "list_cost": 0.001,
+                "allowance": 0.004,
+                "tokens": {},
+            }
+        }
+        if path == "/systemone/v1/systemone":
+            self.assertEqual(data["model"], JEV)
+            self.assertEqual(set(data["questions"]), {"domain", "difficulty"})
+            return {
+                "usage": usage,
+                "answers": {"domain": {"choice": self.choice}, "difficulty": {"score": 2}},
+            }
+        self.assertEqual(path, "/openai/v1/chat/completions")
+        return {
+            "usage": usage,
+            "choices": [{"message": {"content": self.answer}, "finish_reason": self.finish}],
+        }
+
+    def test_fast(self):
+        code, d = route({"text": CODE}, go=self.go)
+        self.assertEqual((code, d["classifier"], d["model"]), (200, "logreg", "minimax-m4"))
+        self.assertEqual(self.calls[-1][1]["max_tokens"], 4096)
+        self.assertEqual(d["attempts"][0]["allowance"], 0.004)
+        self.assertEqual(set(PROFILE["python"]), {"minimax-m4"})
+
+    def test_jev_and_literary(self):
+        code, d = route({"text": POEM}, go=self.go)
+        self.assertEqual((code, d["model"], d["difficulty"]), (200, "gemini-4-argon", 2))
+        self.assertEqual(self.calls[-3][1]["state"], POEM)
+        self.assertEqual(self.calls[-1][1]["reasoning_effort"], "low")
+        self.assertAlmostEqual(d["cost_usd"], 0.002)
+        self.assertEqual(d["jev"]["billing_source"], "go")
+
+    def test_length(self):
+        with patch("scripts.hw4_service.token_count", return_value=1025):
+            self.assertEqual(route({"text": CODE}, execute=False)[1]["status"], "needs_jev")
+        with patch("scripts.hw4_service.token_count", return_value=4097):
+            self.assertEqual(route({"text": CODE}, go=self.go)[0], 422)
+
+    def test_no_local_generation(self):
+        with self.assertRaises(ValueError):
+            route({"text": CODE, "providers": ["local"]})
+        self.assertEqual(route({"text": CODE})[0], 503)
+        self.assertEqual(route({"text": CODE, "domain": "math"}, go=self.go)[0], 422)
+
+    def test_limits(self):
         for args in (
-            {"text": " "},
             {"max_tokens": True},
-            {"max_tokens": 513},
-            {"text": "я" * 2049},
-            {"budget_usd": float("nan")},
-            {"providers": []},
-            {"providers": ["local", "local"]},
             {"deadline_ms": 30001},
-            {"url": "https://example.org"},
-            {"domain": "unknown"},
+            {"budget_usd": float("nan")},
+            {"text": " "},
+            {"max_tokens": 512},
+            {"url": "x"},
+            {"providers": ["go", "local"]},
         ):
-            with self.subTest(args=args), self.assertRaises(ValueError):
-                route({"text": "a"} | args, backend=success)
+            with self.assertRaises(ValueError):
+                route({"text": CODE} | args, go=self.go)
+        for args in ({"budget_usd": 0}, {"deadline_ms": 30}, {"budget_usd": 0.00001}):
+            self.assertEqual(route({"text": CODE} | args, go=self.go)[0], 422)
+        self.assertFalse(any(data for _, data in self.calls))
 
-    def test_constraints_before_call(self):
-        for args in (
-            {"deadline_ms": 1},
-            {"budget_usd": 0},
-            {"providers": ["go"], "domain": "math"},
-        ):
-            code, data = route({"text": "a"} | args, backend=self.fail)
-            self.assertEqual((code, data["attempts"]), (422, []))
+    def test_quota(self):
+        self.percent = 95
+        self.assertEqual(route({"text": POEM}, go=self.go)[0], 429)
+        self.assertEqual(self.calls[-1][0], "/v1/usage")
 
-    def test_retry(self):
-        with patch(
-            "scripts.hw4_service.generate", side_effect=[TimeoutError(), success()]
-        ) as backend:
-            code, data = route({"text": "a"}, backend=backend)
-        self.assertEqual((code, data["model"], data["answer"]), (200, MODELS["qwen-1.7b"], "42"))
-        self.assertEqual([a["status"] for a in data["attempts"]], ["timeout", "ok"])
+    def test_billing(self):
+        self.billing = "other"
+        for text in [POEM, CODE]:
+            code, d = route({"text": text}, go=self.go)
+            self.assertEqual((code, d["status"]), (502, "unverified_billing"))
+            self.assertNotIn("answer", d)
 
-    def test_two_failures(self):
-        def fail(*args):
-            raise OSError("private")
+    def test_revision(self):
+        self.go.models["minimax-m4"]["canonical_id"] = "new"
+        self.assertEqual(route({"text": CODE}, go=self.go)[1]["status"], "model_changed")
 
-        code, data = route({"text": "a"}, backend=fail)
-        self.assertEqual((code, len(data["attempts"])), (502, 2))
-        self.assertNotIn("private", str(data))
+    def test_limits_and_strategies(self):
+        self.finish = "length"
+        self.assertEqual(
+            route({"text": CODE, "max_tokens": 384}, go=self.go)[1]["model"], "mimo-v2.6-flash"
+        )
+        d = route({"text": POEM, "strategy": "B1"}, go=self.go)[1]
+        self.assertEqual((d["model"], d["status"]), ("glm-5.3-flash", "truncated"))
+        self.answer = ""
+        self.finish = "stop"
+        code, d = route({"text": POEM}, go=self.go)
+        self.assertEqual((code, len(d["attempts"])), (502, 2))
 
-    def test_budget_and_strategy(self):
-        for args in ({"strategy": "B1"}, {"budget_usd": 0.00006}):
-            code, data = route({"text": "a", "domain": "math"} | args, backend=success)
-            self.assertEqual(code, 200)
-            self.assertNotEqual(data["model"], MODELS["qwen-4b"])
-
-    def test_cloud_opt_in(self):
-        args = {"text": "Write Python code", "domain": "python", "providers": ["go"]}
-        with patch.dict(os.environ, {"ALLOW_GO": "0", "OPENCODE_API_KEY": "test"}):
-            self.assertEqual(route(args, execute=False)[0], 422)
-        with patch.dict(os.environ, {"ALLOW_GO": "1", "OPENCODE_API_KEY": "test"}):
-            code, data = route(args, backend=lambda *_: ("x", "length", 0.00001))
-            self.assertEqual(
-                (code, data["status"], data["model"]), (200, "truncated", "mimo-v2.6-flash")
-            )
-            self.assertEqual(route(args | {"budget_usd": 0}, execute=False)[0], 422)
-            self.assertEqual(
-                route(args | {"providers": ["local"]}, execute=False)[1]["provider"], "local"
-            )
+    def test_replay(self):
+        rows = list(replay())
+        self.assertEqual(len(rows), 60)
+        self.assertEqual(sum(r["classifier"] == "jev" for r in rows), 14)
+        self.assertEqual(sum(r["grade"] == "correct" for r in rows), 36)
 
     def test_http(self):
-        with Server(0) as server:
+        with Server(0, self.go) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
                 for path, body, expected in (
-                    ("/predict", b'{"text":"hello"}', 200),
-                    ("/route", b"{", 400),
-                    ("/route", b'{"text":"a","budget_usd":0}', 422),
-                    ("/predict", b" " * 32769, 413),
-                    ("/test", b"{}", 404),
+                    ("/predict", json.dumps({"text": POEM}), 200),
+                    ("/route", json.dumps({"text": CODE}), 200),
+                    ("/route", "{", 400),
+                    ("/predict", " " * 32769, 413),
+                    ("/test", "{}", 404),
                 ):
-                    client = HTTPConnection("127.0.0.1", server.server_port, timeout=4)
+                    client = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
                     try:
                         client.request("POST", path, body, {"Content-Type": "application/json"})
                         response = client.getresponse()

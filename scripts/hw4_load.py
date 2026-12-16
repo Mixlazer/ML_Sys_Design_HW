@@ -9,27 +9,25 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 
-from scripts.hw4_service import REPORTS, Server
+from scripts.hw3_go import go_token
+from scripts.hw4_service import REPORTS, Go, Server
 
 OUT = REPORTS / "hw4"
 TASKS = [
-    "Сколько будет 17 + 25? Только число.",
-    "What is 9 times 6? Just the number.",
-    "Напиши на Python выражение для квадрата x. Только код.",
-    "Write one Python expression that reverses string s. Code only.",
-    "Назови столицу Франции одним словом.",
-    "Name the capital of Italy in one word.",
+    "Напиши функцию на Python, которая возвращает сумму двух чисел.",
+    "Write a Python function to sort a list of integers.",
+    "Напиши функцию на Python, которая находит самый длинный префикс.",
+    "Write a Python function to count distinct words in a string.",
     "Напиши короткое двустишие о снеге.",
     "Напиши одну строку басни о лисе.",
+    "Сочини хокку о тумане на Неве.",
+    "Напиши короткую притчу о старых часах.",
 ]
-LONG = "В архиве сохранились записи о поездках по северным городам. " * 30
 
 
 def request(port, path, index):
     text = TASKS[index % len(TASKS)]
-    if path == "predict" and index % 4 == index // 4 % 4:
-        text = LONG + text
-    payload = json.dumps({"text": text, "max_tokens": 24}, ensure_ascii=False).encode()
+    payload = json.dumps({"text": text, "max_tokens": 4096}, ensure_ascii=False).encode()
     client = HTTPConnection("127.0.0.1", port, timeout=35)
     start = time.perf_counter()
     try:
@@ -43,12 +41,16 @@ def request(port, path, index):
         code, data = 0, {"status": "client_error"}
     finally:
         client.close()
+    if code in (429, 503) or data["status"] in ("unverified_billing", "go_http_error"):
+        raise RuntimeError(data["status"])
     return {
         "i": index,
         "nbytes": len(text.encode()),
         "http": code,
         "status": data["status"],
         "model": data.get("model", ""),
+        "jev": int("jev" in data),
+        "list_cost": data.get("cost_usd", "") if path == "route" else "",
         "attempts": len(data.get("attempts", [])),
         "route_ms": data.get("route_ms", ""),
         "ms": round((time.perf_counter() - start) * 1000, 4),
@@ -88,18 +90,21 @@ def run(port, path, clients, count):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", choices=["predict", "route"])
-    path = parser.parse_args().path
-    with Server(0) as server:
+    parser.add_argument("--opencode")
+    args = parser.parse_args()
+    path = args.path
+    go = Go(go_token(args.opencode)) if path == "route" else None
+    with Server(0, go) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         port = server.server_port
         try:
-            for i in range(8):
+            for i in range(2 if go else 8):
                 warm = request(port, path, i)
                 if warm["http"] != 200:
                     raise RuntimeError(warm)
             rows = []
             for clients in [1, 2, 4] if path == "route" else [1, 4, 8, 16]:
-                rows.extend(run(port, path, clients, 32 if path == "route" else 1200))
+                rows.extend(run(port, path, clients, 8 if path == "route" else 600))
             with (OUT / f"{path}.csv").open("w", encoding="utf-8", newline="") as file:
                 writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
                 writer.writeheader()

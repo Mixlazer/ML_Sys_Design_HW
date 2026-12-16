@@ -34,42 +34,42 @@ def summary(path):
 
 
 def main():
-    fig, axes = plt.subplots(2, 2, figsize=(10, 6))
-    fig.subplots_adjust(left=0.085, right=0.97, bottom=0.14, top=0.88, hspace=0.74, wspace=0.27)
-    for i, (path, title) in enumerate([("predict", "Выбор маршрута"), ("route", "Ответ Qwen3 4B")]):
-        clients, rate, p95 = zip(*summary(path), strict=True)
-        for j, (values, unit, color) in enumerate(
-            [
-                (rate, "запросов в секунду", "#00695f"),
-                ([x / (1000 if i else 1) for x in p95], "p95, с" if i else "p95, мс", "#a34117"),
-            ]
-        ):
-            ax = axes[i, j]
-            ax.set_title(f"{title} · {unit}", loc="left", pad=12, weight="bold", fontsize=12)
-            ax.plot(clients, values, "o-", lw=2.2, color=color, markersize=7)
-            ax.set_xticks(clients)
-            ax.set_ylim(0, max(values) * 1.3)
-            ax.margins(x=0.08)
-            ax.yaxis.set_major_locator(MaxNLocator(4))
-            ax.yaxis.set_major_formatter(FuncFormatter(lambda x, pos: f"{x:g}".replace(".", ",")))
-            ax.tick_params(length=0, pad=6, colors="#42536a")
-            ax.spines[:].set_visible(False)
-            ax.grid(axis="y", color="#dbe2ea")
-            ax.set_axisbelow(True)
-            for x, v in zip(clients, values, strict=True):
-                label = f"{v:.2f}" if i else f"{v:.1f}"
-                ax.annotate(
-                    label.replace(".", ","),
-                    (x, v),
-                    xytext=(0, 9),
-                    textcoords="offset points",
-                    ha="center",
-                    color=color,
-                    weight="bold",
-                    fontsize=10,
-                )
-    fig.supxlabel("Число одновременных клиентов", y=0.035, fontsize=12)
-    fig.savefig(OUT / "load.png", dpi=165, bbox_inches="tight", pad_inches=0.19)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+    fig.subplots_adjust(left=0.07, right=0.97, bottom=0.22, top=0.81, wspace=0.24)
+    clients, rate, p95 = zip(*summary("predict"), strict=True)
+    for ax, values, title, color in zip(
+        axes,
+        [rate, p95],
+        ["Пропускная способность, запр./с", "Задержка HTTP, p95 в мс"],
+        ["#00695f", "#a34117"],
+        strict=True,
+    ):
+        ax.set_title(title, loc="left", pad=16, weight="bold", fontsize=13)
+        ax.plot(clients, values, "o-", lw=2.2, color=color, markersize=7)
+        ax.set_xticks(clients)
+        ax.set_ylim(0, max(values) * 1.3)
+        ax.margins(x=0.10)
+        ax.yaxis.set_major_locator(MaxNLocator(4))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda x, pos: f"{x:g}".replace(".", ",")))
+        ax.tick_params(length=0, pad=6, colors="#42536a")
+        ax.spines[:].set_visible(False)
+        ax.grid(axis="y", color="#dbe2ea")
+        ax.set_axisbelow(True)
+        for x, v in zip(clients, values, strict=True):
+            ax.annotate(
+                f"{v:.1f}".replace(".", ","),
+                (x, v),
+                xytext=(-10 if x in (1, 4) and values is rate else 0, 12),
+                textcoords="offset points",
+                ha="center",
+                color=color,
+                weight="bold",
+                fontsize=11,
+            )
+    fig.supxlabel("Число одновременных клиентов · POST /predict", y=0.035, fontsize=12)
+    fig.savefig(OUT / "load.png", dpi=155, bbox_inches="tight", pad_inches=0.19)
+    if (OUT / "route.csv").exists():
+        list(summary("route"))
 
 
 if __name__ == "__main__":

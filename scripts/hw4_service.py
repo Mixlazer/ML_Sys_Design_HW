@@ -1,6 +1,7 @@
-"""Локальный HTTP-сервис маршрутизации. Для запуска достаточно Python 3.12."""
+"""HTTP-сервис для маршрутизации запросов через подписку OpenCode Go."""
 
 import argparse
+import csv
 import gzip
 import json
 import math
@@ -11,21 +12,49 @@ import time
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
-from uuid import uuid4
+from urllib.error import HTTPError
+
+from scripts.hw3_go import JEV, go_request, go_token
 
 REPORTS = Path(__file__).resolve().parents[1] / "reports"
-POLICY = json.loads((REPORTS / "hw3/policy.json").read_bytes())
-CLOUD = {
-    domain: json.loads((REPORTS / f"hw3/revision/{name}.json").read_bytes())
-    for domain, name in (("python", "cloud_python"), ("literary_ru", "literary"))
-}
+REV = REPORTS / "hw3/revision"
+NAMES = {"python": "cloud_python", "literary_ru": "literary"}
+CLOUD = {k: json.loads((REV / f"{name}.json").read_bytes()) for k, name in NAMES.items()}
+CASCADE = json.loads((REV / "cascade.json").read_bytes())["policy"]["selected"]
 with gzip.open(REPORTS / "hw4/domain.json.gz") as source:
     MODEL = json.load(source)
-MODELS = {row["endpoint"]: row["name"] for row in POLICY["models"]}
 CLOCK = time.perf_counter
 FIELDS = {"text", "domain", "providers", "budget_usd", "deadline_ms", "max_tokens", "strategy"}
-LOCAL_RATE = 0.0002  # Условная стоимость секунды занятого исполнителя в долларах.
+
+
+def profiles():
+    """Используем только полностью собранные части повторного прогона."""
+    result = {}
+    for domain, name in NAMES.items():
+        split = "validation" if domain == "python" else "profile"
+        size = 48 if domain == "python" else 24
+        with (REV / f"limit-4096/{name}_partial.csv").open(encoding="utf-8") as file:
+            rows = [r for r in csv.DictReader(file) if r["split"] == split]
+        candidates = {}
+        for model in CLOUD[domain]["manifest"]["models"]:
+            sample = [r for r in rows if r["endpoint"] == model]
+            if len({r["task_id"] for r in sample}) != size or len(sample) != size:
+                raise ValueError(f"Неполная выборка для {model}")
+            times = sorted(float(r["seconds"]) for r in sample)
+            rank = (size - 1) * 0.95
+            p95 = times[int(rank)] + (rank % 1) * (times[math.ceil(rank)] - times[int(rank)])
+            prices = [float(r["list_cost"]) for r in sample if r["list_cost"]]
+            if p95 < 30 and len(prices) >= 0.95 * size:
+                candidates[model] = {
+                    "p95": p95,
+                    "quality": sum(r["grade"] == "correct" for r in sample) / size,
+                    "price": sum(prices) / len(prices),
+                }
+        result[domain] = candidates
+    return result
+
+
+PROFILE = profiles()
 
 
 def classify(text):
@@ -48,204 +77,273 @@ def classify(text):
 
 def validate(body):
     if not isinstance(body, dict) or body.keys() - FIELDS:
-        raise ValueError("Ожидается объект JSON с известными полями")
+        raise ValueError
     args = {
-        "providers": ["local"],
+        "providers": ["go"],
         "deadline_ms": 30000,
-        "max_tokens": 128,
-        "budget_usd": 0.01,
+        "max_tokens": 4096,
+        "budget_usd": 0.2,
         "strategy": "MVP",
         "domain": None,
     } | body
     text = args.get("text")
-    if not isinstance(text, str) or not text.strip() or len(text.encode()) > 4096:
-        raise ValueError("Нужен непустой текст до 4096 байт UTF-8")
-    if args["domain"] not in [None, *MODEL["classes"]] or args["strategy"] not in (
-        "MVP",
-        "B0",
-        "B1",
-    ):
-        raise ValueError("Неизвестный домен или стратегия")
-    allowed = args["providers"]
-    if (
-        not isinstance(allowed, list)
-        or not 1 <= len(allowed) <= 2
-        or any(p not in ("local", "go") for p in allowed)
-        or len(set(allowed)) != len(allowed)
-    ):
-        raise ValueError("Выберите провайдеров local и/или go без повторений")
-    for field, limit in (("max_tokens", 512), ("deadline_ms", 30000)):
-        if type(args[field]) is not int or not 1 <= args[field] <= limit:
-            raise ValueError(f"{field} должно быть целым числом от 1 до {limit}")
+    if not isinstance(text, str) or not text.strip() or len(text.encode()) > 16384:
+        raise ValueError
+    if args["providers"] != ["go"] or args["domain"] not in [None, *MODEL["classes"]]:
+        raise ValueError
+    if args["strategy"] not in ("MVP", "B0", "B1"):
+        raise ValueError
+    if type(args["max_tokens"]) is not int or args["max_tokens"] not in (384, 4096):
+        raise ValueError
+    if type(args["deadline_ms"]) is not int or not 1 <= args["deadline_ms"] <= 30000:
+        raise ValueError
     if type(args["budget_usd"]) not in (int, float) or not 0 <= args["budget_usd"] <= 100:
-        raise ValueError("Бюджет должен быть числом от 0 до 100 долларов")
+        raise ValueError
     return args
 
 
-def plan(args, cloud_enabled):
-    text = args["text"]
-    prediction, confidence = classify(text)
-    domain = args["domain"] or prediction
-    ru = len(re.findall("[а-яё]", text.lower()))
-    en = len(re.findall("[a-z]", text.lower()))
-    lang = "ru" if ru > en else "en"
-    strategy = args["strategy"]
-    choices = []
-    for provider in args["providers"]:
-        if provider == "local":
-            profiles = {
-                r["endpoint"]: r
-                for r in POLICY["resources"]
-                if r["domain"] == (domain if domain != "literary_ru" else "*")
-            }
-            order = [POLICY["B0"], POLICY["reserve"]]
-            if strategy == "B1":
-                order = sorted(profiles, key=lambda k: (profiles[k]["cost"], profiles[k]["p95"], k))
-            for key in order:
-                choices.append(
-                    {
-                        "provider": "local",
-                        "model": MODELS[key],
-                        "p95_s": profiles[key]["p95"],
-                        "reason": "min_cost"
-                        if strategy == "B1"
-                        else "baseline"
-                        if key == POLICY["B0"]
-                        else "reserve",
-                    }
-                )
-        elif cloud_enabled and domain in CLOUD and (args["domain"] or confidence >= 0.5):
-            report = CLOUD[domain]
-            key = report["policy"][strategy].get(lang)
-            if key:
-                info = report["manifest"]["models"][key]
-                upper = (
-                    (len(text.encode()) + 128) * info["cost"]["input"]["price"]
-                    + args["max_tokens"] * info["cost"]["output"]["price"]
-                ) / 1e6
-                choices.append(
-                    {
-                        "provider": "go",
-                        "model": key,
-                        "p95_s": report["validation"][key]["p95_s"],
-                        "reason": "hw3_policy",
-                        "estimate_usd": upper,
-                    }
-                )
-    return {
-        "domain": domain,
-        "language": lang,
-        "prediction": prediction,
-        "confidence": confidence,
-        "strategy": strategy,
-        "candidates": choices,
-    }
-
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args):
+def token_count(text):
+    # Один токен cl100k_base содержит хотя бы один байт.
+    if len(text.encode()) <= CASCADE["length"]:
         return None
+    import tiktoken
+
+    return len(tiktoken.get_encoding("cl100k_base").encode_ordinary(text))
 
 
-def generate(candidate, args, timeout):
-    local = candidate["provider"] == "local"
-    data = {
-        "model": candidate["model"],
-        "stream": False,
-        "messages": [{"role": "user", "content": args["text"]}],
-    }
-    headers = {"Content-Type": "application/json"}
-    if local:
-        port = int(os.getenv("OLLAMA_PORT", "11434"))
-        url = f"http://127.0.0.1:{port}/api/chat"
-        data["options"] = {
-            "num_predict": args["max_tokens"],
-            "num_ctx": 5120,
-            "temperature": 0,
-            "seed": 42,
-        }
-        if os.getenv("OLLAMA_CPU") == "1":
-            data["options"]["num_gpu"] = 0
-        if "instruct" not in candidate["model"]:
-            data["think"] = False
-    else:
-        url = "https://opencode.ai/inference/go/openai/v1/chat/completions"
-        headers["Authorization"] = "Bearer " + os.environ["OPENCODE_API_KEY"]
-        headers["x-opencode-session"] = str(uuid4())
-        data["max_tokens"] = args["max_tokens"]
-    request = Request(url, json.dumps(data).encode(), headers)
-    with build_opener(ProxyHandler({}), NoRedirect).open(request, timeout=timeout) as response:
-        result = json.loads(response.read(1048576))
-    if local:
-        return result["message"]["content"], result["done_reason"], None
-    choice = result["choices"][0]
-    return (
-        choice["message"]["content"],
-        choice["finish_reason"],
-        float(result["usage"]["opencode"]["list_cost"]),
+def candidates(domain, language, args):
+    if domain not in CLOUD or (domain == "literary_ru" and language != "ru"):
+        return []
+    report = CLOUD[domain]
+    strategy = args["strategy"]
+    if args["max_tokens"] == 384:
+        model = report["policy"][strategy][language]
+        return [(model, report["validation"][model]["p95_s"])]
+    pool = PROFILE[domain]
+    order = sorted(
+        pool,
+        key=lambda k: (
+            0 if strategy == "B1" else -pool[k]["quality"],
+            pool[k]["price"],
+            pool[k]["p95"],
+            k,
+        ),
     )
+    return [(k, pool[k]["p95"]) for k in order]
 
 
-def route(body, *, execute=True, backend=generate, started=None):
+def estimate(prices, text, limit):
+    return (
+        (len(text.encode()) + 512) * prices["input"]["price"] + limit * prices["output"]["price"]
+    ) / 1e6
+
+
+class Stop(Exception):
+    def __init__(self, status, reason):
+        self.status = status
+        self.reason = reason
+
+
+def remaining(deadline):
+    seconds = deadline - CLOCK()
+    if seconds <= 0:
+        raise Stop(504, "timeout")
+    return seconds
+
+
+class Go:
+    def __init__(self, token):
+        self.token = token
+        self.models = {}
+        if token:
+            from scripts.hw3_cascade import QUESTIONS, baseline_domain
+            from scripts.hw3_cloud_literary import SYSTEM
+
+            self.questions = QUESTIONS
+            self.rules = baseline_domain
+            self.system = SYSTEM
+            self.models = {r["id"]: r for r in go_request("/v1/models", timeout=10)["data"]}
+
+    def check(self, deadline):
+        if not self.token:
+            raise Stop(503, "go_not_configured")
+        meters = go_request("/v1/usage", self.token, timeout=remaining(deadline))["usage"]
+        active = [m for m in meters.values() if isinstance(m, dict) and "percent" in m]
+        if not active or any(m.get("status") != "ok" or not 0 <= m["percent"] < 95 for m in active):
+            raise Stop(429, "quota")
+
+    def price(self, key, revision):
+        row = self.models.get(key)
+        if not row or row.get("canonical_id") != revision:
+            raise Stop(503, "model_changed")
+        return row["cost"]["text"]
+
+    def call(self, path, data, deadline, limit=30):
+        result = go_request(path, self.token, data, timeout=min(limit, remaining(deadline)))
+        usage = result.get("usage", {}).get("opencode", {})
+        if usage.get("billing_source") != "go":
+            raise Stop(502, "unverified_billing")
+        cost = float(usage["list_cost"])
+        if not math.isfinite(cost) or cost < 0:
+            raise Stop(502, "invalid_cost")
+        return result, {
+            "model": data["model"],
+            "list_cost": cost,
+            "allowance": usage.get("allowance"),
+            "tokens": usage.get("tokens"),
+            "billing_source": "go",
+        }
+
+
+def route(body, *, execute=True, go=None, started=None):
     start = CLOCK() if started is None else started
     args = validate(body)
+    text = args["text"]
     deadline = start + args["deadline_ms"] / 1000
-    enabled = os.getenv("ALLOW_GO") == "1" and bool(os.getenv("OPENCODE_API_KEY"))
-    result = plan(args, enabled)
-    attempts = []
-    result.update(attempts=attempts, route_ms=round((CLOCK() - start) * 1000, 4), cost_usd=0.0)
-    status = 422
-    for candidate in result["candidates"]:
-        if len(attempts) >= 2:
-            break
-        remaining = deadline - CLOCK()
-        budget = args["budget_usd"] - result["cost_usd"]
-        local = candidate["provider"] == "local"
-        timeout = min(remaining, budget / LOCAL_RATE) if local else remaining
-        if timeout < candidate["p95_s"] or budget < candidate.get("estimate_usd", 0):
-            continue
-        result.update(
-            model=candidate["model"], provider=candidate["provider"], reason=candidate["reason"]
-        )
-        if not execute:
-            return 200, dict(result, status="planned")
-        before = CLOCK()
-        cost = None
-        answer = None
+    prediction, confidence = classify(text)
+    ru = len(re.findall("[а-яё]", text.lower()))
+    en = len(re.findall("[a-z]", text.lower()))
+    language = "ru" if ru > en else "en"
+    domain = args["domain"] or prediction
+    result = {
+        "provider": "go",
+        "strategy": args["strategy"],
+        "domain": domain,
+        "language": language,
+        "max_tokens": args["max_tokens"],
+        "prediction": prediction,
+        "confidence": confidence,
+        "classifier": "declared" if args["domain"] else "logreg",
+        "difficulty": None,
+        "policy": "pilot_4096" if args["max_tokens"] == 4096 else "hw3_384",
+        "attempts": [],
+        "cost_usd": 0.0,
+    }
+
+    def finish(code, status):
+        result.setdefault("route_ms", round((CLOCK() - start) * 1000, 4))
+        if result["attempts"] and result["attempts"][-1]["status"] == "unknown":
+            result["attempts"][-1]["status"] = status
+            result["cost_usd"] = None
+        return code, dict(result, status=status)
+
+    try:
+        if not args["budget_usd"]:
+            return finish(422, "budget")
         try:
-            answer, stop, cost = backend(candidate, args, timeout)
-            if not isinstance(answer, str) or not answer.strip() or stop not in ("stop", "length"):
-                raise ValueError
-            if not local and (not math.isfinite(cost) or cost < 0):
-                cost = None
-                raise ValueError
-            outcome = "truncated" if stop == "length" else "ok"
-        except TimeoutError:
-            outcome = "timeout"
-        except (OSError, ValueError, TypeError, KeyError, IndexError):
-            outcome = "provider_error"
-        elapsed = CLOCK() - before
-        if elapsed >= timeout or CLOCK() >= deadline:
-            outcome = "timeout"
-        if local:
-            cost = elapsed * LOCAL_RATE
-        result["cost_usd"] += cost if cost is not None else candidate["estimate_usd"]
-        attempts.append(
-            {
-                "model": candidate["model"],
-                "provider": candidate["provider"],
-                "status": outcome,
-                "ms": round(elapsed * 1000, 3),
-                "cost_usd": cost,
-                "estimated": local or cost is None,
-            }
+            count = token_count(text)
+        except (OSError, ValueError, ImportError):
+            return finish(503, "tokenizer_unavailable")
+        if count and count > 4096:
+            return finish(422, "input_limit")
+        need = not args["domain"] and (
+            confidence < CASCADE["confidence"] or (count or 0) > CASCADE["length"]
         )
-        if outcome in ("ok", "truncated"):
-            return 200, dict(result, status=outcome, answer=answer)
-        status = 504 if outcome == "timeout" else 502
-    return status, dict(
-        result, status={422: "no_route", 502: "provider_error", 504: "timeout"}[status]
-    )
+        result["needs_jev"] = need
+        if need and not execute:
+            return finish(200, "needs_jev")
+        if execute:
+            if go is None:
+                return finish(503, "go_not_configured")
+            go.check(deadline)
+        if need:
+            prices = go.price(JEV, CLOUD["literary_ru"]["manifest"]["judge"])
+            if estimate(prices, text, 512) > args["budget_usd"]:
+                return finish(422, "budget")
+            before = CLOCK()
+            decision, usage = go.call(
+                "/systemone/v1/systemone",
+                {"model": JEV, "state": text, "questions": go.questions},
+                deadline,
+                12,
+            )
+            result["jev"] = dict(usage, ms=round((CLOCK() - before) * 1000, 3))
+            result["cost_usd"] += usage["list_cost"]
+            result["difficulty"] = decision["answers"]["difficulty"]["score"]
+            domain = decision["answers"]["domain"]["choice"]
+            if domain not in MODEL["classes"]:
+                domain = go.rules(text, count or 0)
+                result["classifier"] = "rules_fallback"
+            else:
+                result["classifier"] = "jev"
+            result["domain"] = domain
+            go.check(deadline)
+        if domain == "literary_ru":
+            language = result["language"] = "ru"
+        options = candidates(domain, language, args)
+        result["candidates"] = [key for key, _ in options]
+        if not options:
+            return finish(422, "unsupported_domain")
+        for key, p95 in options:
+            info = CLOUD[domain]["manifest"]["models"][key]
+            prices = go.price(key, info["revision"]) if execute else info["cost"]
+            upper = estimate(prices, text, args["max_tokens"])
+            if upper + result["cost_usd"] > args["budget_usd"] or p95 > remaining(deadline):
+                continue
+            result.update(
+                model=key,
+                estimate_usd=upper,
+                p95_s=p95,
+                reason=(
+                    "hw3_policy"
+                    if args["max_tokens"] == 384
+                    else "lowest_profile_cost"
+                    if args["strategy"] == "B1"
+                    else "best_observed_feasible_quality"
+                ),
+            )
+            if not execute:
+                return finish(200, "planned")
+            system = (
+                go.system if domain == "literary_ru" else "Return only the requested Python code."
+            )
+            messages = [{"role": "system", "content": system}, {"role": "user", "content": text}]
+            data = {
+                "model": key,
+                "messages": messages,
+                "max_tokens": args["max_tokens"],
+                "stream": False,
+            }
+            if domain == "literary_ru":
+                data["reasoning_effort"] = "low"
+            result.setdefault("route_ms", round((CLOCK() - start) * 1000, 4))
+            before = CLOCK()
+            attempt = {"model": key, "status": "unknown", "list_cost": None}
+            result["attempts"].append(attempt)
+            try:
+                reply, usage = go.call("/openai/v1/chat/completions", data, deadline)
+                attempt.update(usage)
+                result["cost_usd"] += usage["list_cost"]
+                remaining(deadline)
+                choice = reply["choices"][0]
+                answer = choice["message"]["content"]
+                stop = choice["finish_reason"]
+                if (
+                    not isinstance(answer, str)
+                    or not answer.strip()
+                    or stop not in ("stop", "length")
+                ):
+                    attempt["status"] = "invalid_answer"
+                    if stop == "length":
+                        return finish(502, "empty_generation")
+                    if len(result["attempts"]) == 1 and len(options) > 1:
+                        go.check(deadline)
+                        continue
+                    return finish(502, "invalid_answer")
+                attempt["status"] = "truncated" if stop == "length" else "ok"
+                result["answer"] = answer
+                return finish(200, attempt["status"])
+            finally:
+                attempt["ms"] = round((CLOCK() - before) * 1000, 3)
+        return finish(502, "invalid_answer") if result["attempts"] else finish(422, "no_route")
+    except Stop as exc:
+        return finish(exc.status, exc.reason)
+    except HTTPError as exc:
+        return finish(429, "quota") if exc.code == 429 else finish(502, "go_http_error")
+    except TimeoutError:
+        return finish(504, "timeout")
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
+        return finish(502, "go_error")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -266,7 +364,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            self.send_json(200, {"status": "ready", "classes": MODEL["classes"]})
+            self.send_json(
+                200,
+                {
+                    "status": "ready",
+                    "go_configured": bool(self.server.go and self.server.go.token),
+                    "classes": MODEL["classes"],
+                },
+            )
         else:
             self.send_error(404)
 
@@ -296,7 +401,7 @@ class Handler(BaseHTTPRequestHandler):
             if not slots.acquire(False):
                 return self.send_json(503, {"status": "busy"})
             try:
-                code, out = route(body, execute=execute, started=start)
+                code, out = route(body, execute=execute, go=self.server.go, started=start)
             finally:
                 slots.release()
         except (ValueError, RecursionError):
@@ -308,7 +413,8 @@ class Handler(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     request_queue_size = 128
 
-    def __init__(self, port):
+    def __init__(self, port, go=None):
+        self.go = go
         self.prediction = threading.BoundedSemaphore(32)
         self.generation = threading.BoundedSemaphore(4)
         super().__init__(("127.0.0.1", port), Handler)
@@ -322,5 +428,8 @@ class Server(ThreadingHTTPServer):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
-    with Server(parser.parse_args().port) as server:
+    parser.add_argument("--opencode")
+    args = parser.parse_args()
+    token = go_token(args.opencode) if args.opencode or os.getenv("OPENCODE_API_KEY") else None
+    with Server(args.port, Go(token)) as server:
         server.serve_forever()
