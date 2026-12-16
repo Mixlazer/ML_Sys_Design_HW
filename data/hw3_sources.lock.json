@@ -1,0 +1,58 @@
+{
+  "files": [
+    {
+      "file": "data/raw/gsm8k-en.parquet",
+      "url": "https://huggingface.co/datasets/openai/gsm8k/resolve/740312add88f781978c0658806c59bc2815b9866/main/train-00000-of-00001.parquet",
+      "upstream_bytes": 2306545,
+      "upstream_sha256": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d",
+      "store_raw": true
+    },
+    {
+      "file": "data/raw/gsm8k-ru.parquet",
+      "url": "https://huggingface.co/datasets/d0rj/gsm8k-ru/resolve/5b475005f3eb4efe9fbdf1881de2ff28ad14d63b/data/train-00000-of-00001-c804e3b8a8d077d5.parquet",
+      "upstream_bytes": 3284006,
+      "upstream_sha256": "69cfd4fccc003aa8532d4ff884b7813f9249ce47c5da4366e97d90d9c4aa56e2",
+      "store_raw": true
+    },
+    {
+      "file": "data/raw/mmlu-en.parquet",
+      "url": "https://huggingface.co/datasets/CohereLabs/Global-MMLU/resolve/0e619dbeb34206cd48705a1a0ea7fb21cae09993/en/dev-00000-of-00001.parquet",
+      "upstream_bytes": 90574,
+      "upstream_sha256": "86e985fb70b49130d751c7c5b255767348a8590793dc794ff0f34f1b8bd2d16f",
+      "store_raw": true
+    },
+    {
+      "file": "data/raw/mmlu-ru.parquet",
+      "url": "https://huggingface.co/datasets/CohereLabs/Global-MMLU/resolve/0e619dbeb34206cd48705a1a0ea7fb21cae09993/ru/dev-00000-of-00001.parquet",
+      "upstream_bytes": 135462,
+      "upstream_sha256": "9d9dd57996698aeaaca28d58e6f7df9945dedf275cc9d4951a994f0b8c40c8f9",
+      "store_raw": true
+    },
+    {
+      "file": "data/raw/mbpp.json",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/2925645f4e882dcadff978000a422cc1a22127fe/mbpp/sanitized-mbpp.json",
+      "upstream_bytes": 255053,
+      "upstream_sha256": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9",
+      "store_raw": true
+    },
+    {
+      "file": "data/raw/argos-en-ru-full.argosmodel",
+      "url": "https://argos-net.com/v1/translate-en_ru-1_9.argosmodel",
+      "upstream_bytes": 195746693,
+      "upstream_sha256": "591d743ae103752b88ffc38785c50421320f4eff93c8967e0d3d2e14d4e27811",
+      "store_raw": true
+    },
+    {
+      "file": "data/raw/python-3.12.0.wasm",
+      "url": "https://github.com/vmware-labs/webassembly-language-runtimes/releases/download/python/3.12.0%2B20231211-040d5a6/python-3.12.0.wasm",
+      "upstream_bytes": 26267204,
+      "upstream_sha256": "e5dc5a398b07b54ea8fdb503bf68fb583d533f10ec3f930963e02b9505f7a763",
+      "store_raw": true
+    }
+  ],
+  "models": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen3:1.7b-q4_K_M": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "qwen3:0.6b-q4_K_M": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435"
+  }
+}
