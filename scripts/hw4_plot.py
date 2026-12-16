@@ -81,6 +81,55 @@ def plot(path):
     plt.close(fig)
 
 
+def plot_tasks(rows):
+    """Показываем каждое наблюдение, чтобы не скрыть разброс за квантилями."""
+    labels = [
+        "Сумма двух чисел",
+        "Сортировка списка",
+        "Общий префикс",
+        "Число разных слов",
+        "Двустишие о снеге",
+        "Строка басни о лисе",
+        "Хокку о Неве",
+        "Притча о часах",
+    ]
+    fig, ax = plt.subplots(figsize=(10.5, 5.6))
+    fig.subplots_adjust(left=0.235, right=0.96, top=0.81, bottom=0.15)
+    ax.axhspan(3.5, 7.5, color="#f4f6f9")
+    for n, offset, color, marker, legend in [
+        (1, -0.21, "#00695f", "o", "1 клиент"),
+        (2, 0, "#4556a0", "s", "2 клиента"),
+        (4, 0.21, "#b44618", "D", "4 клиента"),
+    ]:
+        batch = sorted((r for r in rows if int(r["clients"]) == n), key=lambda r: int(r["i"]))
+        if [int(r["i"]) for r in batch] != list(range(8)):
+            raise ValueError("Для каждого задания ожидается одно измерение на серию")
+        ax.scatter(
+            [float(r["ms"]) / 1000 for r in batch],
+            [i + offset for i in range(8)],
+            color=color,
+            marker=marker,
+            s=42,
+            label=legend,
+            zorder=3,
+        )
+    ax.set_yticks(range(8), labels)
+    ax.set_ylim(7.5, -0.5)
+    ax.set_xlim(left=0)
+    ax.xaxis.set_major_locator(MaxNLocator(9))
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color="#dce2e9")
+    ax.tick_params(length=0, pad=8, colors="#23364a", labelsize=11)
+    ax.spines[:].set_visible(False)
+    ax.set_xlabel("Время до получения полного HTTP-ответа, с", labelpad=10, fontsize=11)
+    fig.text(
+        0.04, 0.925, "Задержка по заданиям при разном числе клиентов", weight="bold", fontsize=15
+    )
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.005), ncol=3, frameon=False, borderaxespad=0)
+    fig.savefig(OUT / "route_tasks.png", dpi=155, bbox_inches="tight", pad_inches=0.18)
+    plt.close(fig)
+
+
 def route_report():
     with (OUT / "route.csv").open(encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
@@ -111,9 +160,12 @@ def route_report():
             sum(int(r["jev"]) for r in batch),
         ]
         lines.append("| " + " | ".join(str(x).replace(".", ",") for x in values) + " |")
+    plot_tasks(rows)
     lines += [
         "",
         "![Пропускная способность и задержка](route.png)",
+        "",
+        "![Все 24 наблюдения по заданиям](route_tasks.png)",
         "",
         "[Все измерения](route.csv)",
     ]

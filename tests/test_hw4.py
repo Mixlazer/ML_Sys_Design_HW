@@ -166,7 +166,7 @@ class RouterTests(unittest.TestCase):
             self.assertTrue(all(r["billing_source"] == "go" and r["http"] == "200" for r in rows))
             hw4_plot.route_report()
             hw4_plot.plot("route")
-            for name in ("route.md", "route.png"):
+            for name in ("route.md", "route.png", "route_tasks.png"):
                 self.assertGreater((Path(temp) / name).stat().st_size, 100)
 
     def test_stop_before_generation(self):
